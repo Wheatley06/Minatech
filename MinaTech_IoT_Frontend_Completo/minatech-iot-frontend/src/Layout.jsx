@@ -5,6 +5,9 @@ const PAGINAS = [
   { id: "alertas", titulo: "Alertas de Riesgo", icono: "Alerta" },
   { id: "bitacora", titulo: "Bitácora de Eventos", icono: "Reloj" },
   { id: "mantenimiento", titulo: "Plan de Mantenimiento", icono: "Llave2" },
+  { id: "historial", titulo: "Historial de Datos", icono: "Reloj" },
+  { id: "reportes", titulo: "Reportes", icono: "Dashboard" },
+  { id: "usuarios", titulo: "Usuarios", icono: "Usuario" },
 ];
 
 function Layout({ usuario, paginaActual, irA, cerrarSesion, children }) {
@@ -19,7 +22,7 @@ function Layout({ usuario, paginaActual, irA, cerrarSesion, children }) {
         </div>
 
         <nav className="sidebar-nav">
-          {PAGINAS.filter((p) => p.id !== "sensores" || tienePermiso("administrarEquipos")).map((pagina) => {
+          {PAGINAS.filter((p) => (p.id !== "sensores" || tienePermiso("administrarEquipos")) && (p.id !== "usuarios" || tienePermiso("gestionarUsuarios")) && (p.id !== "reportes" || tienePermiso("verReportes"))).map((pagina) => {
             const Icono = Icons[pagina.icono];
             return (
               <button

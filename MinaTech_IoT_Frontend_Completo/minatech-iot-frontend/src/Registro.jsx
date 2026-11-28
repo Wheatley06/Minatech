@@ -6,6 +6,7 @@ function Registro({ irALogin }) {
     apellidos: "",
     email: "",
     password: "",
+    codigoInvitacion: "",
     rol: "MINERO_OPERADOR",
     dni: "",
     telefono: "",
@@ -30,13 +31,14 @@ function Registro({ irALogin }) {
         apellidos: form.apellidos,
         email: form.email,
         password: form.password,
+        codigoInvitacion: form.codigoInvitacion.trim(),
+        // Solo lo usa el backend con el codigo maestro de demostracion;
+        // con una invitacion normal el rol lo define la invitacion.
         rol: form.rol,
+        dni: form.dni,
+        telefono: form.telefono,
+        concesionMinera: form.concesionMinera,
       };
-      if (form.rol === "MINERO_OPERADOR") {
-        payload.dni = form.dni;
-        payload.telefono = form.telefono;
-        payload.concesionMinera = form.concesionMinera;
-      }
       await Api.registrar(payload);
       setExito("Cuenta creada correctamente. Ya puedes iniciar sesión.");
       setForm({
@@ -44,6 +46,7 @@ function Registro({ irALogin }) {
         apellidos: "",
         email: "",
         password: "",
+        codigoInvitacion: "",
         rol: "MINERO_OPERADOR",
         dni: "",
         telefono: "",
@@ -104,36 +107,40 @@ function Registro({ irALogin }) {
           </div>
 
           <div className="campo">
-            <label>Rol</label>
+            <label>Código de invitación</label>
+            <input
+              value={form.codigoInvitacion}
+              onChange={(e) => actualizar("codigoInvitacion", e.target.value)}
+              placeholder="XXXX-XXXX-XXXX"
+              required
+            />
+            <div style={{ fontSize: 12, color: "var(--panel-texto-secundario)", marginTop: 4 }}>
+              Te lo envía el administrador al correo con el que te vas a registrar. Define tu rol.
+            </div>
+          </div>
+
+          <div className="campo">
+            <label>Rol (solo con el código maestro de demostración)</label>
             <select value={form.rol} onChange={(e) => actualizar("rol", e.target.value)}>
               <option value="MINERO_OPERADOR">Minero / Operador</option>
               <option value="JEFE_OPERACIONES">Jefe de Operaciones</option>
-              <option value="ADMINISTRADOR">Administrador</option>
             </select>
           </div>
 
-          {form.rol === "MINERO_OPERADOR" && (
-            <>
-              <div className="fila-dos-columnas">
-                <div className="campo">
-                  <label>DNI</label>
-                  <input value={form.dni} onChange={(e) => actualizar("dni", e.target.value)} required />
-                </div>
-                <div className="campo">
-                  <label>Teléfono</label>
-                  <input value={form.telefono} onChange={(e) => actualizar("telefono", e.target.value)} required />
-                </div>
-              </div>
-              <div className="campo">
-                <label>Concesión minera</label>
-                <input
-                  value={form.concesionMinera}
-                  onChange={(e) => actualizar("concesionMinera", e.target.value)}
-                  required
-                />
-              </div>
-            </>
-          )}
+          <div className="fila-dos-columnas">
+            <div className="campo">
+              <label>DNI (solo Minero / Operador)</label>
+              <input value={form.dni} onChange={(e) => actualizar("dni", e.target.value)} />
+            </div>
+            <div className="campo">
+              <label>Teléfono (solo Minero / Operador)</label>
+              <input value={form.telefono} onChange={(e) => actualizar("telefono", e.target.value)} />
+            </div>
+          </div>
+          <div className="campo">
+            <label>Concesión minera (solo Minero / Operador)</label>
+            <input value={form.concesionMinera} onChange={(e) => actualizar("concesionMinera", e.target.value)} />
+          </div>
 
           <button className="boton-primario" type="submit" disabled={cargando}>
             {cargando ? "Creando cuenta..." : "Crear cuenta"}

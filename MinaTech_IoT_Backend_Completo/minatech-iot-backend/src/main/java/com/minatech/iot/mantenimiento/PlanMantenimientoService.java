@@ -7,6 +7,7 @@ import com.minatech.iot.mantenimiento.dto.PlanMantenimientoRequest;
 import com.minatech.iot.mantenimiento.dto.PlanMantenimientoResponse;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
 import com.minatech.iot.repository.PlanMantenimientoRepository;
+import com.minatech.iot.repository.UsuarioRepository;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -18,8 +19,12 @@ public class PlanMantenimientoService {
     private final PlanMantenimientoRepository planMantenimientoRepository;
     private final EquipoMecanicoRepository equipoMecanicoRepository;
 
+    private final UsuarioRepository usuarioRepository;
+
     public PlanMantenimientoService(PlanMantenimientoRepository planMantenimientoRepository,
-                                     EquipoMecanicoRepository equipoMecanicoRepository) {
+                                     EquipoMecanicoRepository equipoMecanicoRepository,
+                                     UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
         this.planMantenimientoRepository = planMantenimientoRepository;
         this.equipoMecanicoRepository = equipoMecanicoRepository;
     }
@@ -31,7 +36,7 @@ public class PlanMantenimientoService {
                 .toList();
     }
 
-    public PlanMantenimientoResponse crear(PlanMantenimientoRequest request) {
+    public PlanMantenimientoResponse crear(PlanMantenimientoRequest request, String emailUsuario) {
         EquipoMecanico equipo = equipoMecanicoRepository.findById(request.getEquipoMecanicoId())
                 .orElseThrow(() -> new ApiException(
                         "No existe un equipo mecanico con id " + request.getEquipoMecanicoId(),
@@ -43,6 +48,10 @@ public class PlanMantenimientoService {
                 request.getFechaProgramada(),
                 request.getResponsable(),
                 request.getDescripcion());
+
+        plan.setRegistradoPor(usuarioRepository.findByEmail(emailUsuario)
+                .map(u -> u.getNombres() + " " + u.getApellidos())
+                .orElse(emailUsuario));
 
         PlanMantenimiento guardado = planMantenimientoRepository.save(plan);
         return PlanMantenimientoResponse.desde(guardado);

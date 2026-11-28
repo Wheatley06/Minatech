@@ -4,13 +4,16 @@ import com.minatech.iot.auth.dto.LoginRequest;
 import com.minatech.iot.auth.dto.LoginResponse;
 import com.minatech.iot.auth.dto.RegistroRequest;
 import com.minatech.iot.auth.dto.UsuarioResponse;
+import com.minatech.iot.domain.Invitacion;
 import com.minatech.iot.domain.Minero;
 import com.minatech.iot.domain.RolUsuario;
 import com.minatech.iot.domain.Usuario;
+import com.minatech.iot.repository.InvitacionRepository;
 import com.minatech.iot.repository.UsuarioRepository;
 import com.minatech.iot.security.JwtService;
 import com.minatech.iot.security.UsuarioDetailsService;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,12 +34,19 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final UsuarioDetailsService usuarioDetailsService;
+    private final InvitacionRepository invitacionRepository;
+    /** Token maestro de demostracion; vacio = desactivado. Nunca otorga Administrador. */
+    private final String tokenMaestro;
 
     public AuthService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            UsuarioDetailsService usuarioDetailsService) {
+            UsuarioDetailsService usuarioDetailsService,
+            InvitacionRepository invitacionRepository,
+            @Value("${minatech.registro.token-maestro:}") String tokenMaestro) {
+        this.invitacionRepository = invitacionRepository;
+        this.tokenMaestro = tokenMaestro == null ? "" : tokenMaestro.trim();
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -73,10 +83,36 @@ public class AuthService {
             throw new AuthException("Ya existe una cuenta registrada con este correo.");
         }
 
+        // El rol NUNCA viene libre del formulario: lo define la invitacion
+        // (o, con el token maestro de demo, solo Minero o Jefe).
+        String codigo = request.getCodigoInvitacion().trim();
+        Invitacion invitacion = null;
+        RolUsuario rolFinal;
+
+        if (!tokenMaestro.isEmpty() && tokenMaestro.equals(codigo)) {
+            rolFinal = request.getRol();
+            if (rolFinal != RolUsuario.MINERO_OPERADOR && rolFinal != RolUsuario.JEFE_OPERACIONES) {
+                throw new AuthException("Con el token maestro debes elegir el rol Minero/Operador o Jefe de Operaciones.");
+            }
+        } else {
+            invitacion = invitacionRepository.findByCodigo(codigo)
+                    .orElseThrow(() -> new AuthException("El código de invitación no es válido."));
+            if (invitacion.isUsada()) {
+                throw new AuthException("Este código de invitación ya fue utilizado.");
+            }
+            if (!invitacion.estaVigente()) {
+                throw new AuthException("Este código de invitación venció. Pide uno nuevo al administrador.");
+            }
+            if (!invitacion.getEmail().equalsIgnoreCase(request.getEmail().trim())) {
+                throw new AuthException("Este código de invitación fue emitido para otro correo.");
+            }
+            rolFinal = invitacion.getRol();
+        }
+
         String passwordHash = passwordEncoder.encode(request.getPassword());
         Usuario nuevoUsuario;
 
-        if (request.getRol() == RolUsuario.MINERO_OPERADOR) {
+        if (rolFinal == RolUsuario.MINERO_OPERADOR) {
             if (esVacio(request.getDni()) || esVacio(request.getTelefono()) || esVacio(request.getConcesionMinera())) {
                 throw new AuthException(
                         "Para el rol Minero/Operador, DNI, teléfono y concesión minera son obligatorios.");
@@ -90,16 +126,20 @@ public class AuthService {
                     request.getTelefono(),
                     request.getConcesionMinera());
         } else {
-            // JEFE_OPERACIONES o ADMINISTRADOR: sin datos adicionales por ahora.
+            // JEFE_OPERACIONES: sin datos adicionales por ahora.
             nuevoUsuario = new Usuario(
                     request.getNombres(),
                     request.getApellidos(),
                     request.getEmail(),
                     passwordHash,
-                    request.getRol());
+                    rolFinal);
         }
 
         Usuario guardado = usuarioRepository.save(nuevoUsuario);
+        if (invitacion != null) {
+            invitacion.marcarUsada();
+            invitacionRepository.save(invitacion);
+        }
         return UsuarioResponse.desde(guardado);
     }
 

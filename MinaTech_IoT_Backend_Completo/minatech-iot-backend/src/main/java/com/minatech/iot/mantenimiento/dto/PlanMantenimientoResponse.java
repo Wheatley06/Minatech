@@ -15,6 +15,7 @@ public class PlanMantenimientoResponse {
     private String responsable;
     private EstadoPlanMantenimiento estado;
     private String descripcion;
+    private String registradoPor;
 
     public static PlanMantenimientoResponse desde(PlanMantenimiento plan) {
         PlanMantenimientoResponse r = new PlanMantenimientoResponse();
@@ -28,6 +29,7 @@ public class PlanMantenimientoResponse {
         r.responsable = plan.getResponsable();
         r.estado = plan.getEstado();
         r.descripcion = plan.getDescripcion();
+        r.registradoPor = plan.getRegistradoPor();
         return r;
     }
 
@@ -57,6 +59,10 @@ public class PlanMantenimientoResponse {
 
     public EstadoPlanMantenimiento getEstado() {
         return estado;
+    }
+
+    public String getRegistradoPor() {
+        return registradoPor;
     }
 
     public String getDescripcion() {

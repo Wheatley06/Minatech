@@ -3,6 +3,7 @@ package com.minatech.iot.mantenimiento;
 import com.minatech.iot.mantenimiento.dto.PlanMantenimientoRequest;
 import com.minatech.iot.mantenimiento.dto.PlanMantenimientoResponse;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +30,9 @@ public class PlanMantenimientoController {
     }
 
     @PostMapping
-    public ResponseEntity<PlanMantenimientoResponse> crear(@Valid @RequestBody PlanMantenimientoRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(planMantenimientoService.crear(request));
+    public ResponseEntity<PlanMantenimientoResponse> crear(@Valid @RequestBody PlanMantenimientoRequest request,
+                                                           Principal principal) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(planMantenimientoService.crear(request, principal.getName()));
     }
 }

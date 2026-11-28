@@ -4,6 +4,8 @@ import com.minatech.iot.alerta.dto.AlertaRiesgoResponse;
 import com.minatech.iot.common.ApiException;
 import com.minatech.iot.domain.AlertaRiesgo;
 import com.minatech.iot.repository.AlertaRiesgoRepository;
+import com.minatech.iot.repository.UsuarioRepository;
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -23,8 +25,12 @@ public class AlertaRiesgoController {
 
     private final AlertaRiesgoRepository alertaRiesgoRepository;
 
-    public AlertaRiesgoController(AlertaRiesgoRepository alertaRiesgoRepository) {
+    private final UsuarioRepository usuarioRepository;
+
+    public AlertaRiesgoController(AlertaRiesgoRepository alertaRiesgoRepository,
+                                  UsuarioRepository usuarioRepository) {
         this.alertaRiesgoRepository = alertaRiesgoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     /** GET /api/alertas?atendida=false - si no se pasa el parametro, devuelve todas. */
@@ -44,12 +50,15 @@ public class AlertaRiesgoController {
 
     /** PATCH /api/alertas/{id}/atender - marca la alerta como atendida. */
     @PatchMapping("/{id}/atender")
-    public ResponseEntity<AlertaRiesgoResponse> atender(@PathVariable Long id) {
+    public ResponseEntity<AlertaRiesgoResponse> atender(@PathVariable Long id, Principal principal) {
         AlertaRiesgo alerta = alertaRiesgoRepository.findById(id)
                 .orElseThrow(() -> new ApiException("No existe una alerta con id " + id, HttpStatus.NOT_FOUND));
 
         alerta.setAtendida(true);
         alerta.setFechaAtencion(LocalDateTime.now());
+        alerta.setAtendidaPor(usuarioRepository.findByEmail(principal.getName())
+                .map(u -> u.getNombres() + " " + u.getApellidos())
+                .orElse(principal.getName()));
         AlertaRiesgo guardada = alertaRiesgoRepository.save(alerta);
         return ResponseEntity.ok(AlertaRiesgoResponse.desde(guardada));
     }

@@ -137,7 +137,9 @@ function AlertasRiesgo() {
                       <td>{formatearFecha(a.fechaGeneracion)}</td>
                       <td>
                         {a.atendida ? (
-                          <span className="badge badge-normal">Atendida</span>
+                          <span className="badge badge-normal" title={a.atendidaPor ? `Atendida por ${a.atendidaPor}` : ""}>
+                            Atendida{a.atendidaPor ? ` · ${a.atendidaPor}` : ""}
+                          </span>
                         ) : (
                           <span className="badge badge-alerta">Pendiente</span>
                         )}

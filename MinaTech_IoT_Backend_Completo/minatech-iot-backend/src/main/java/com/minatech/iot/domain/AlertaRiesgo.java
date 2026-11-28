@@ -50,6 +50,10 @@ public class AlertaRiesgo {
     @Column(length = 255)
     private String observaciones;
 
+    /** Nombre de quien marco la alerta como atendida (auditoria). */
+    @Column(name = "atendida_por", length = 200)
+    private String atendidaPor;
+
     public AlertaRiesgo() {
     }
 
@@ -105,6 +109,14 @@ public class AlertaRiesgo {
 
     public void setFechaAtencion(LocalDateTime fechaAtencion) {
         this.fechaAtencion = fechaAtencion;
+    }
+
+    public String getAtendidaPor() {
+        return atendidaPor;
+    }
+
+    public void setAtendidaPor(String atendidaPor) {
+        this.atendidaPor = atendidaPor;
     }
 
     public String getObservaciones() {

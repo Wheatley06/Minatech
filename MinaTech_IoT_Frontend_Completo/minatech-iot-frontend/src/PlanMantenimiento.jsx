@@ -184,6 +184,7 @@ function PlanMantenimiento() {
                     <th>Fecha</th>
                     <th>Responsable</th>
                     <th>Estado</th>
+                    <th>Registrado por</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,6 +197,7 @@ function PlanMantenimiento() {
                         <td>{p.fechaProgramada}</td>
                         <td>{p.responsable}</td>
                         <td><span className={`badge ${badge.clase}`}>{badge.texto}</span></td>
+                        <td>{p.registradoPor || "—"}</td>
                       </tr>
                     );
                   })}

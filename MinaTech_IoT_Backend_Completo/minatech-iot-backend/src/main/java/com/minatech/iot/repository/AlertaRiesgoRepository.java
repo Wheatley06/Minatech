@@ -17,4 +17,7 @@ public interface AlertaRiesgoRepository extends JpaRepository<AlertaRiesgo, Long
     List<AlertaRiesgo> findByFechaGeneracionBetween(LocalDateTime desde, LocalDateTime hasta);
 
     List<AlertaRiesgo> findByLecturaTelemetria_SensorMina_Id(Long sensorMinaId);
+
+    List<AlertaRiesgo> findByLecturaTelemetria_SensorMina_IdAndFechaGeneracionGreaterThanEqualAndFechaGeneracionLessThan(
+            Long sensorMinaId, LocalDateTime desde, LocalDateTime hasta);
 }

@@ -50,6 +50,10 @@ public class PlanMantenimiento {
     @Column(length = 255)
     private String descripcion;
 
+    /** Nombre de quien programo el plan (auditoria). */
+    @Column(name = "registrado_por", length = 200)
+    private String registradoPor;
+
     public PlanMantenimiento() {
     }
 
@@ -108,6 +112,14 @@ public class PlanMantenimiento {
 
     public void setEstado(EstadoPlanMantenimiento estado) {
         this.estado = estado;
+    }
+
+    public String getRegistradoPor() {
+        return registradoPor;
+    }
+
+    public void setRegistradoPor(String registradoPor) {
+        this.registradoPor = registradoPor;
     }
 
     public String getDescripcion() {

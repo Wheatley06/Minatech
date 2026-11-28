@@ -12,6 +12,7 @@ public class AlertaRiesgoResponse {
     private boolean atendida;
     private LocalDateTime fechaAtencion;
     private String observaciones;
+    private String atendidaPor;
 
     private Long sensorId;
     private String sensorNombre;
@@ -33,6 +34,7 @@ public class AlertaRiesgoResponse {
         r.atendida = alerta.isAtendida();
         r.fechaAtencion = alerta.getFechaAtencion();
         r.observaciones = alerta.getObservaciones();
+        r.atendidaPor = alerta.getAtendidaPor();
 
         var lectura = alerta.getLecturaTelemetria();
         if (lectura != null) {
@@ -75,6 +77,10 @@ public class AlertaRiesgoResponse {
 
     public LocalDateTime getFechaAtencion() {
         return fechaAtencion;
+    }
+
+    public String getAtendidaPor() {
+        return atendidaPor;
     }
 
     public String getObservaciones() {

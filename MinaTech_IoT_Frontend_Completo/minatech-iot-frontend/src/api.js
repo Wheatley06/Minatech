@@ -26,6 +26,8 @@ const ROLES_PERMITIDOS = {
   atenderAlertas: ["JEFE_OPERACIONES", "ADMINISTRADOR"],
   programarMantenimiento: ["JEFE_OPERACIONES", "ADMINISTRADOR"],
   administrarEquipos: ["ADMINISTRADOR"],
+  gestionarUsuarios: ["ADMINISTRADOR"],
+  verReportes: ["JEFE_OPERACIONES", "ADMINISTRADOR"],
 };
 
 function tienePermiso(accion) {
@@ -111,6 +113,29 @@ const Api = {
   crearPlan: (datos) => apiFetch("/api/planes", { method: "POST", body: datos }),
 
   dashboard: () => apiFetch("/api/dashboard"),
+
+  reporte: ({ tipo, anio, periodo, equipoId, sensorId }) => {
+    const q = new URLSearchParams({ tipo, anio, periodo });
+    if (equipoId) q.set("equipoId", equipoId);
+    if (sensorId) q.set("sensorId", sensorId);
+    return apiFetch(`/api/reportes?${q.toString()}`);
+  },
+  contarDatosEjemplo: () => apiFetch("/api/admin/datos-ejemplo"),
+  generarDatosEjemplo: () => apiFetch("/api/admin/datos-ejemplo", { method: "POST" }),
+  borrarDatosEjemplo: () => apiFetch("/api/admin/datos-ejemplo", { method: "DELETE" }),
+
+  resumenDiarioSensor: (id, desde, hasta) =>
+    apiFetch(`/api/sensores/${id}/resumen-diario?desde=${desde}&hasta=${hasta}`),
+  lecturasRangoSensor: (id, desde, hasta) =>
+    apiFetch(`/api/sensores/${id}/lecturas-rango?desde=${desde}&hasta=${hasta}`),
+  ejecutarRetencion: () => apiFetch("/api/admin/retencion/ejecutar", { method: "POST" }),
+
+  listarUsuarios: () => apiFetch("/api/usuarios"),
+  cambiarRolUsuario: (id, rol) => apiFetch(`/api/usuarios/${id}/rol`, { method: "PATCH", body: { rol } }),
+  cambiarActivoUsuario: (id, activo) => apiFetch(`/api/usuarios/${id}/activo`, { method: "PATCH", body: { activo } }),
+  listarInvitaciones: () => apiFetch("/api/usuarios/invitaciones"),
+  crearInvitacion: (email, rol) => apiFetch("/api/usuarios/invitaciones", { method: "POST", body: { email, rol } }),
+  anularInvitacion: (id) => apiFetch(`/api/usuarios/invitaciones/${id}`, { method: "DELETE" }),
 
   eventos: (limite = 100) => apiFetch(`/api/eventos?limite=${limite}`),
 };

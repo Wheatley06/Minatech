@@ -1056,14 +1056,16 @@ table.tabla tr:last-child td {
   font-family: var(--fuente-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  margin-left: 12px;
+  margin-left: 0;
 }
 
 .evento-fila-top {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  column-gap: 14px;
+  row-gap: 2px;
 }
 
 
@@ -1126,3 +1128,32 @@ table.tabla tr:last-child td {
 
 /* Recuadro comun de ambos mapas; su alto lo calcula MapaEquipos.jsx para llenar la pantalla restante. */
 .visor-mapa { width: 100%; position: relative; }
+
+/* ---------- Reportes: version clara para imprimir / PDF ---------- */
+.reporte-claro {
+  --panel-superficie: #ffffff;
+  --panel-superficie-hover: #ffffff;
+  --panel-borde: #cbd5e1;
+  --panel-borde-fuerte: #94a3b8;
+  --panel-texto: #0f172a;
+  --panel-texto-secundario: #475569;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 16px;
+  border-radius: 10px;
+}
+.reporte-claro .tarjeta { box-shadow: none; }
+.reporte-encabezado-impresion { display: none; }
+.grilla-reporte { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.grilla-reporte-graficas { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+@media (max-width: 1100px) { .grilla-reporte-graficas { grid-template-columns: minmax(0, 1fr); } }
+
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #ffffff !important; }
+  .sidebar, .no-imprimir { display: none !important; }
+  .layout { display: block !important; }
+  .contenido { padding: 0 !important; background: #ffffff !important; min-height: 0 !important; }
+  .reporte-encabezado-impresion { display: block; margin-bottom: 12px; }
+  .reporte-claro .tarjeta, .reporte-claro table { break-inside: avoid; }
+}

@@ -48,7 +48,9 @@ public class EventoService {
                     alerta.getFechaGeneracion(),
                     "Alerta " + capitalizar(alerta.getNivelRiesgo().name()) + " en " + sensorNombre,
                     sensorNombre + " (" + equipoNombre + ") pasó a estado de riesgo"
-                            + (alerta.isAtendida() ? " — ya atendida." : " — pendiente."),
+                            + (alerta.isAtendida()
+                                    ? " — atendida" + (alerta.getAtendidaPor() != null ? " por " + alerta.getAtendidaPor() : "") + "."
+                                    : " — pendiente."),
                     alerta.getNivelRiesgo().name(),
                     equipo != null ? equipo.getId() : null,
                     equipoNombre,

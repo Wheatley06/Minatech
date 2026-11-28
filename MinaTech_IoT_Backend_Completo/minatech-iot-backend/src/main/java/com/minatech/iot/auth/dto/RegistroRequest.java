@@ -3,7 +3,6 @@ package com.minatech.iot.auth.dto;
 import com.minatech.iot.domain.RolUsuario;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -30,7 +29,15 @@ public class RegistroRequest {
     @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
     private String password;
 
-    @NotNull
+    /** Codigo de invitacion (o token maestro de demostracion). Obligatorio. */
+    @NotBlank(message = "El código de invitación es obligatorio")
+    private String codigoInvitacion;
+
+    /**
+     * Solo se usa cuando el registro es con el token maestro (demo): ahi el
+     * usuario elige MINERO_OPERADOR o JEFE_OPERACIONES. Con una invitacion
+     * normal se ignora: el rol lo define la invitacion.
+     */
     private RolUsuario rol;
 
     // Solo obligatorios si rol = MINERO_OPERADOR
@@ -71,6 +78,14 @@ public class RegistroRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getCodigoInvitacion() {
+        return codigoInvitacion;
+    }
+
+    public void setCodigoInvitacion(String codigoInvitacion) {
+        this.codigoInvitacion = codigoInvitacion;
     }
 
     public RolUsuario getRol() {

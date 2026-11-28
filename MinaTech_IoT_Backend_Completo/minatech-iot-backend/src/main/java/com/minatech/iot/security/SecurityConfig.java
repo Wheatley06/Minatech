@@ -68,6 +68,10 @@ public class SecurityConfig {
                         // Permisos por rol: MINERO_OPERADOR solo lee; JEFE_OPERACIONES ademas
                         // atiende alertas y programa mantenimiento; ADMINISTRADOR administra
                         // equipos y sensores (y puede hacer todo lo anterior).
+                        // Gestion de usuarios e invitaciones: solo Administrador.
+                        .requestMatchers("/api/usuarios/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/reportes/**").hasAnyRole("JEFE_OPERACIONES", "ADMINISTRADOR")
                         .requestMatchers(HttpMethod.PATCH, "/api/alertas/*/atender")
                                 .hasAnyRole("JEFE_OPERACIONES", "ADMINISTRADOR")
                         .requestMatchers(HttpMethod.POST, "/api/planes/**")

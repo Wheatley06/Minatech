@@ -7,6 +7,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
@@ -20,7 +21,10 @@ import java.time.LocalDateTime;
  * Puede originar, como maximo, una alerta de riesgo (relacion 1 a 0..1).
  */
 @Entity
-@Table(name = "lectura_telemetria")
+@Table(name = "lectura_telemetria", indexes = {
+        @Index(name = "idx_lectura_sensor_fecha", columnList = "sensor_mina_id, fecha_hora"),
+        @Index(name = "idx_lectura_fecha", columnList = "fecha_hora")
+})
 public class LecturaTelemetria {
 
     @Id
