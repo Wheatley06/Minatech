@@ -22,6 +22,16 @@ function repFechaHora(v) {
   }
 }
 
+/** Etiqueta de la fila de "Valores por sensor": dia, semana (inicio) o mes. */
+function repEtiquetaFila(granularidad, fechaISO) {
+  const [a, m, d] = fechaISO.split("-").map(Number);
+  const dd = String(d).padStart(2, "0");
+  const mm = String(m).padStart(2, "0");
+  if (granularidad === "MES") return `${REP_MESES_LARGO[m - 1]} ${a}`;
+  if (granularidad === "SEMANA") return `Sem. ${dd}/${mm}`;
+  return `${dd}/${mm}/${a}`;
+}
+
 function repEtiqueta(granularidad, fechaISO) {
   const [a, m, d] = fechaISO.split("-").map(Number);
   if (granularidad === "MES") return REP_MESES[m - 1];
@@ -174,6 +184,21 @@ function Reportes() {
       ...rep.porSensor.map((s) => [s.sensorNombre, s.equipoNombre, s.tipoSensor, s.lecturas, s.promedio, s.desviacion, s.minimo, s.fechaMinimo, s.maximo, s.fechaMaximo, s.lecturasEnRiesgo, s.lecturasSobreUmbral, s.alertas, s.alertasAtendidas, s.diasConDatos]),
     ];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sensoresHoja), "Por sensor");
+
+    const cabecera = ["Periodo"];
+    rep.columnasSensores.forEach((c) => {
+      const u = c.unidad ? ` (${c.unidad})` : "";
+      cabecera.push(`${c.nombre}${u} · ${c.equipoNombre} — promedio`, `${c.nombre} — mínimo`, `${c.nombre} — máximo`);
+    });
+    const hojaValores = [
+      cabecera,
+      ...rep.filasValores.map((f) => {
+        const fila = [repEtiquetaFila(rep.granularidad, f.fecha)];
+        f.promedio.forEach((_, i) => fila.push(f.promedio[i], f.minimo[i], f.maximo[i]));
+        return fila;
+      }),
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(hojaValores), "Valores por sensor");
 
     const nombrePeriodo = rep.tipo === "ANUAL" ? `${rep.anio}` : `${rep.anio}-${String(rep.periodo).padStart(2, "0")}`;
     XLSX.writeFile(wb, `Reporte_${rep.tipo}_${nombrePeriodo}${rep.incluyeDatosEjemplo ? "_DATOS-DE-PRUEBA" : ""}.xlsx`);
@@ -463,48 +488,95 @@ function Reportes() {
             <div className="tarjeta">{graficaNiveles}</div>
           </div>
 
-          <div className="tarjeta">
-            <div className="barra-acciones">
-              <strong>Detalle por sensor</strong>
-            </div>
-            {rep.porSensor.length === 0 ? (
-              <div className="texto-vacio">No hay sensores en el ámbito elegido.</div>
-            ) : (
-              <div className="tabla-wrap">
-                <table className="tabla">
-                  <thead>
-                    <tr>
-                      <th>Sensor</th>
-                      <th>Equipo</th>
-                      <th>Lecturas</th>
-                      <th>Promedio</th>
-                      <th>Desv.</th>
-                      <th>Mínimo</th>
-                      <th>Máximo</th>
-                      <th>En riesgo</th>
-                      <th>Sobre umbral</th>
-                      <th>Alertas</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rep.porSensor.map((s) => (
-                      <tr key={s.sensorId}>
-                        <td>{s.sensorNombre}</td>
-                        <td>{s.equipoNombre}</td>
-                        <td>{repEntero(s.lecturas)}</td>
-                        <td>{repNum(s.promedio)}</td>
-                        <td>{repNum(s.desviacion)}</td>
-                        <td title={repFechaHora(s.fechaMinimo)}>{repNum(s.minimo)}</td>
-                        <td title={repFechaHora(s.fechaMaximo)}>{repNum(s.maximo)}</td>
-                        <td>{repEntero(s.lecturasEnRiesgo)}</td>
-                        <td>{repEntero(s.lecturasSobreUmbral)}</td>
-                        <td>{s.alertas} ({s.alertasAtendidas} atend.)</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          <div className="reporte-horizontal">
+            <div className="tarjeta">
+              <div className="barra-acciones">
+                <strong>Detalle por sensor</strong>
               </div>
-            )}
+              {rep.porSensor.length === 0 ? (
+                <div className="texto-vacio">No hay sensores en el ámbito elegido.</div>
+              ) : (
+                <div className="tabla-wrap">
+                  <table className="tabla">
+                    <thead>
+                      <tr>
+                        <th>Sensor</th>
+                        <th>Equipo</th>
+                        <th>Lecturas</th>
+                        <th>Promedio</th>
+                        <th>Desv.</th>
+                        <th>Mínimo</th>
+                        <th>Máximo</th>
+                        <th>En riesgo</th>
+                        <th>Sobre umbral</th>
+                        <th>Alertas</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rep.porSensor.map((s) => (
+                        <tr key={s.sensorId}>
+                          <td>{s.sensorNombre}</td>
+                          <td>{s.equipoNombre}</td>
+                          <td>{repEntero(s.lecturas)}</td>
+                          <td>{repNum(s.promedio)}</td>
+                          <td>{repNum(s.desviacion)}</td>
+                          <td title={repFechaHora(s.fechaMinimo)}>{repNum(s.minimo)}</td>
+                          <td title={repFechaHora(s.fechaMaximo)}>{repNum(s.maximo)}</td>
+                          <td>{repEntero(s.lecturasEnRiesgo)}</td>
+                          <td>{repEntero(s.lecturasSobreUmbral)}</td>
+                          <td>{s.alertas} ({s.alertasAtendidas} atend.)</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="tarjeta" style={{ marginTop: 20 }}>
+              <div className="barra-acciones">
+                <strong>Valores por sensor</strong>
+                <span style={{ fontSize: "calc(12px + var(--aumento-letra))", color: "var(--panel-texto-secundario)" }}>
+                  promedio de cada {rep.granularidad === "DIA" ? "día" : rep.granularidad === "SEMANA" ? "semana" : "mes"}, con el rango mínimo – máximo debajo
+                </span>
+              </div>
+              {rep.filasValores.length === 0 ? (
+                <div className="texto-vacio">No hay valores en este periodo.</div>
+              ) : (
+                <div className="tabla-wrap">
+                  <table className="tabla tabla-valores">
+                    <thead>
+                      <tr>
+                        <th>{rep.granularidad === "DIA" ? "Día" : rep.granularidad === "SEMANA" ? "Semana (inicio)" : "Mes"}</th>
+                        {rep.columnasSensores.map((c) => (
+                          <th key={c.sensorId} title={`${c.nombre} — ${c.equipoNombre}`}>
+                            {c.nombre}
+                            <div className="tabla-valores-unidad">{c.unidad ? `(${c.unidad})` : ""} · {c.equipoNombre}</div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rep.filasValores.map((f) => (
+                        <tr key={f.fecha}>
+                          <td style={{ whiteSpace: "nowrap" }}>{repEtiquetaFila(rep.granularidad, f.fecha)}</td>
+                          {f.promedio.map((p, i) => (
+                            <td key={i}>
+                              {p === null || p === undefined ? "—" : (
+                                <>
+                                  <div>{repNum(p, 1)}</div>
+                                  <div className="tabla-valores-rango">{repNum(f.minimo[i], 1)} – {repNum(f.maximo[i], 1)}</div>
+                                </>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

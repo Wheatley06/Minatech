@@ -5,6 +5,7 @@ const PAGINAS = [
   { id: "alertas", titulo: "Alertas de Riesgo", icono: "Alerta" },
   { id: "bitacora", titulo: "Bitácora de Eventos", icono: "Reloj" },
   { id: "mantenimiento", titulo: "Plan de Mantenimiento", icono: "Llave2" },
+  { id: "tabla", titulo: "Tabla de Datos", icono: "Dashboard" },
   { id: "historial", titulo: "Historial de Datos", icono: "Reloj" },
   { id: "reportes", titulo: "Reportes", icono: "Dashboard" },
   { id: "usuarios", titulo: "Usuarios", icono: "Usuario" },

@@ -103,6 +103,8 @@ const Api = {
   listarSensores: () => apiFetch("/api/sensores"),
   crearSensor: (datos) => apiFetch("/api/sensores", { method: "POST", body: datos }),
   actualizarSensor: (id, datos) => apiFetch(`/api/sensores/${id}`, { method: "PUT", body: datos }),
+  lecturasTabla: (equipoId, desde, hasta, limite = 200) =>
+    apiFetch(`/api/lecturas-tabla?equipoId=${equipoId}&desde=${desde}&hasta=${hasta}&limite=${limite}`),
   historialSensor: (id, limite = 50) => apiFetch(`/api/sensores/${id}/lecturas?limite=${limite}`),
 
   listarAlertas: (soloPendientes) =>

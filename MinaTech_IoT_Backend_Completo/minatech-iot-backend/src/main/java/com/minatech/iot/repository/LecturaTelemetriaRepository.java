@@ -74,4 +74,12 @@ public interface LecturaTelemetriaRepository extends JpaRepository<LecturaTeleme
     int borrarCrudasSinAlerta(@Param("sensorId") Long sensorId,
                               @Param("desde") LocalDateTime desde,
                               @Param("hasta") LocalDateTime hasta);
+
+    /** Lecturas de varios sensores en [desde, hasta), mas reciente primero (tabla ancha por instante). */
+    @Query("select l from LecturaTelemetria l where l.sensorMina.id in :ids "
+            + "and l.fechaHora >= :desde and l.fechaHora < :hasta order by l.fechaHora desc")
+    List<LecturaTelemetria> lecturasDeSensores(@Param("ids") List<Long> ids,
+                                               @Param("desde") LocalDateTime desde,
+                                               @Param("hasta") LocalDateTime hasta,
+                                               Pageable pageable);
 }

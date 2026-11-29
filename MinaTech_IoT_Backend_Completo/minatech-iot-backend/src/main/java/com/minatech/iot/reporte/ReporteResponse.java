@@ -32,6 +32,25 @@ public class ReporteResponse {
     public Map<String, Integer> alertasPorNivel = new LinkedHashMap<>();
     public List<FilaSensor> porSensor = new ArrayList<>();
     public Mantenimiento mantenimiento = new Mantenimiento();
+    /** Columnas de la tabla "Valores por sensor" (una por sensor, con su unidad). */
+    public List<ColumnaSensor> columnasSensores = new ArrayList<>();
+    /** Filas de esa tabla: una por dia / semana / mes; cada lista va en el mismo orden que columnasSensores. */
+    public List<FilaValores> filasValores = new ArrayList<>();
+
+    public static class ColumnaSensor {
+        public Long sensorId;
+        public String nombre;
+        public String equipoNombre;
+        public String unidad;
+    }
+
+    /** Valores de todos los sensores en un mismo periodo; null donde un sensor no tuvo datos. */
+    public static class FilaValores {
+        public LocalDate fecha;
+        public List<Double> promedio = new ArrayList<>();
+        public List<Double> minimo = new ArrayList<>();
+        public List<Double> maximo = new ArrayList<>();
+    }
 
     public static class Totales {
         public long totalLecturas;

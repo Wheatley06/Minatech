@@ -7,6 +7,8 @@ import com.minatech.iot.domain.SensorMina;
 import com.minatech.iot.domain.TipoMantenimiento;
 import com.minatech.iot.domain.NivelRiesgo;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
+import com.minatech.iot.repository.LecturaTelemetriaRepository;
+import org.springframework.data.domain.PageRequest;
 import com.minatech.iot.repository.PlanMantenimientoRepository;
 import com.minatech.iot.repository.ResumenDiarioSensorRepository;
 import com.minatech.iot.repository.SensorMinaRepository;
@@ -49,6 +51,7 @@ public class ReporteService {
     private final ResumenDiarioSensorRepository resumenRepository;
     private final ResumenDiarioService resumenService;
     private final PlanMantenimientoRepository planRepository;
+    private final LecturaTelemetriaRepository lecturaRepository;
     private final int diasRetencion;
 
     public ReporteService(SensorMinaRepository sensorRepository,
@@ -56,12 +59,14 @@ public class ReporteService {
                           ResumenDiarioSensorRepository resumenRepository,
                           ResumenDiarioService resumenService,
                           PlanMantenimientoRepository planRepository,
+                          LecturaTelemetriaRepository lecturaRepository,
                           @Value("${minatech.retencion.dias-lecturas-crudas:7}") int diasRetencion) {
         this.sensorRepository = sensorRepository;
         this.equipoRepository = equipoRepository;
         this.resumenRepository = resumenRepository;
         this.resumenService = resumenService;
         this.planRepository = planRepository;
+        this.lecturaRepository = lecturaRepository;
         this.diasRetencion = Math.max(1, diasRetencion);
     }
 
@@ -161,12 +166,23 @@ public class ReporteService {
         String topSensor = null;
         int topAlertas = 0;
 
+        // Para la tabla "Valores por sensor": por cada sensor, sus acumulados por dia / semana / mes.
+        List<SensorMina> ordenados = new ArrayList<>(sensores);
+        ordenados.sort(java.util.Comparator
+                .comparing((SensorMina s) -> s.getEquipoMecanico().getId())
+                .thenComparing(SensorMina::getNombre));
+        java.util.Map<Long, TreeMap<LocalDate, Acum>> porSensorYCubeta = new java.util.HashMap<>();
+
         for (SensorMina sensor : sensores) {
             Acum delSensor = new Acum();
+            TreeMap<LocalDate, Acum> cubetasDelSensor = new TreeMap<>();
+            porSensorYCubeta.put(sensor.getId(), cubetasDelSensor);
             for (ResumenDiarioSensor r : resumenes(sensor.getId(), actual.desde(), actual.hasta())) {
                 delSensor.sumar(r);
                 total.sumar(r);
-                serie.computeIfAbsent(cubeta(rep.granularidad, r.getFecha()), k -> new Acum()).sumar(r);
+                LocalDate clave = cubeta(rep.granularidad, r.getFecha());
+                serie.computeIfAbsent(clave, k -> new Acum()).sumar(r);
+                cubetasDelSensor.computeIfAbsent(clave, k -> new Acum()).sumar(r);
             }
             if (delSensor.alertas > topAlertas) {
                 topAlertas = delSensor.alertas;
@@ -182,6 +198,28 @@ public class ReporteService {
         rep.alertasPorNivel.put("ALTO", total.alto);
         rep.alertasPorNivel.put("CRITICO", total.critico);
         serie.forEach((fecha, a) -> rep.serie.add(punto(fecha, a)));
+
+        // Tabla "Valores por sensor": una columna por sensor (con su unidad) y una fila por periodo.
+        for (SensorMina s : ordenados) {
+            ReporteResponse.ColumnaSensor col = new ReporteResponse.ColumnaSensor();
+            col.sensorId = s.getId();
+            col.nombre = s.getNombre();
+            col.equipoNombre = s.getEquipoMecanico().getNombre();
+            col.unidad = lecturaRepository.findBySensorMinaIdOrderByFechaHoraDesc(s.getId(), PageRequest.of(0, 1))
+                    .stream().findFirst().map(l -> l.getUnidadMedida()).orElse("");
+            rep.columnasSensores.add(col);
+        }
+        for (LocalDate fecha : serie.keySet()) {
+            ReporteResponse.FilaValores fv = new ReporteResponse.FilaValores();
+            fv.fecha = fecha;
+            for (SensorMina s : ordenados) {
+                Acum a = porSensorYCubeta.get(s.getId()).get(fecha);
+                fv.promedio.add(a == null ? null : a.promedio());
+                fv.minimo.add(a == null ? null : a.min);
+                fv.maximo.add(a == null ? null : a.max);
+            }
+            rep.filasValores.add(fv);
+        }
 
         // ---- periodo anterior (solo totales, para comparar) ----
         Acum totalPrevio = new Acum();

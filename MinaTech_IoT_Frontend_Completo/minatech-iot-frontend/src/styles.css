@@ -1210,3 +1210,21 @@ h1, .sidebar-logo-texto, .auth-logo-texto {
 }
 ::selection { background: rgba(255, 205, 17, 0.35); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* ---------- Reportes: tabla "Valores por sensor" y PDF horizontal ---------- */
+.tabla-valores th, .tabla-valores td { text-align: right; white-space: nowrap; }
+.tabla-valores th:first-child, .tabla-valores td:first-child { text-align: left; }
+.tabla-valores-unidad { font-weight: 400; font-size: 0.78em; color: var(--panel-texto-secundario); }
+.tabla-valores-rango { font-size: 0.78em; color: var(--panel-texto-secundario); }
+
+/* En el PDF: portada y resumen en vertical; desde "Detalle por sensor" en hoja horizontal. */
+@page { size: A4 portrait; margin: 12mm; }
+@page horizontal { size: A4 landscape; margin: 10mm; }
+@media print {
+  :root { --aumento-letra: 0px; }
+  .reporte-horizontal { page: horizontal; break-before: page; }
+  .reporte-horizontal .tabla { font-size: 11px; }
+  .reporte-horizontal .tabla th, .reporte-horizontal .tabla td { padding: 4px 6px; }
+  .reporte-horizontal thead { display: table-header-group; }
+  .reporte-horizontal tr { break-inside: avoid; }
+}

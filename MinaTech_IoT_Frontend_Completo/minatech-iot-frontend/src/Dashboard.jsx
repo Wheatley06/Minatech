@@ -78,6 +78,9 @@ function Dashboard() {
   // breve en su tarjeta. Se auto-limpia con un timeout (ver más abajo).
   const [destellos, setDestellos] = useStateDash({});
   const valoresPrevios = React.useRef({});
+  // El destello amarillo se muestra como máximo una vez cada 5 s; los valores sí se siguen actualizando en vivo.
+  const ultimoDestello = React.useRef(0);
+  const INTERVALO_DESTELLO_MS = 5000;
 
   async function cargar() {
     setError("");
@@ -92,7 +95,8 @@ function Dashboard() {
         }
         valoresPrevios.current[l.sensorId] = l.valor;
       }
-      if (cambiados.length > 0) {
+      if (cambiados.length > 0 && Date.now() - ultimoDestello.current >= INTERVALO_DESTELLO_MS) {
+        ultimoDestello.current = Date.now();
         setDestellos((prev) => {
           const siguiente = { ...prev };
           cambiados.forEach((id) => (siguiente[id] = true));
