@@ -3,7 +3,7 @@
 USE minatech_iot;
 
 CREATE OR REPLACE VIEW lecturas_por_instante AS
-SELECT MIN(l.id)                AS id,
+SELECT ROW_NUMBER() OVER (ORDER BY l.fecha_hora, s.equipo_mecanico_id) AS n,  -- correlativo 1,2,3...
        l.fecha_hora             AS `timestamp`,
        s.equipo_mecanico_id     AS equipo_id,
        MAX(CASE WHEN s.clave_variable = 'vibracion_1'   THEN l.valor END) AS `Vibración 1 (mm/s)`,
@@ -18,5 +18,5 @@ FROM lectura_telemetria l
 JOIN sensor_mina s ON s.id = l.sensor_mina_id
 GROUP BY s.equipo_mecanico_id, l.fecha_hora;
 
-SELECT * FROM lecturas_por_instante ORDER BY `timestamp` DESC LIMIT 50;
+SELECT * FROM lecturas_por_instante ORDER BY n DESC LIMIT 50;
 -- Si las claves no coinciden, mira las reales con: SELECT DISTINCT clave_variable FROM sensor_mina;

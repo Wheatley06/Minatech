@@ -54,12 +54,18 @@ public class VistaLecturasInitializer {
                 etiqueta = etiqueta.replace("`", "");
                 columnas.add("MAX(CASE WHEN s.clave_variable = '" + clave + "' THEN l.valor END) AS `" + etiqueta + "`");
             }
-            String sql = "CREATE OR REPLACE VIEW lecturas_por_instante AS "
-                    + "SELECT MIN(l.id) AS id, l.fecha_hora AS `timestamp`, s.equipo_mecanico_id AS equipo_id, "
-                    + String.join(", ", columnas)
-                    + " FROM lectura_telemetria l JOIN sensor_mina s ON s.id = l.sensor_mina_id "
+            String desde = " FROM lectura_telemetria l JOIN sensor_mina s ON s.id = l.sensor_mina_id "
                     + "GROUP BY s.equipo_mecanico_id, l.fecha_hora";
-            jdbc.execute(sql);
+            String cols = String.join(", ", columnas);
+            try {
+                // MySQL 8+: numero correlativo (1, 2, 3...) en orden cronologico.
+                jdbc.execute("CREATE OR REPLACE VIEW lecturas_por_instante AS SELECT "
+                        + "ROW_NUMBER() OVER (ORDER BY l.fecha_hora, s.equipo_mecanico_id) AS n, "
+                        + "l.fecha_hora AS `timestamp`, s.equipo_mecanico_id AS equipo_id, " + cols + desde);
+            } catch (Exception sinVentanas) {
+                jdbc.execute("CREATE OR REPLACE VIEW lecturas_por_instante AS SELECT MIN(l.id) AS n, "
+                        + "l.fecha_hora AS `timestamp`, s.equipo_mecanico_id AS equipo_id, " + cols + desde);
+            }
             log.info("Vista lecturas_por_instante lista ({} columnas de sensores).", columnas.size());
         } catch (Exception e) {
             log.warn("No se pudo crear la vista lecturas_por_instante: {}", e.getMessage());

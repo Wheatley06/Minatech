@@ -65,9 +65,9 @@ function TablaDatos() {
 
   const exportarExcel = () => {
     if (!datos || typeof XLSX === "undefined") return;
-    const cab = ["ID", "Fecha y hora", ...columnas.map((c) => c.etiqueta)];
-    const cuerpo = filas.map((fila) => [
-      fila.id,
+    const cab = ["N°", "Fecha y hora", ...columnas.map((c) => c.etiqueta)];
+    const cuerpo = filas.map((fila, i) => [
+      filas.length - i,
       tabFechaHora(fila.fechaHora),
       ...columnas.map((c) => (fila.valores[c.sensorId] === undefined ? "" : fila.valores[c.sensorId])),
     ]);
@@ -136,7 +136,7 @@ function TablaDatos() {
               <table className="tabla">
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>N°</th>
                     <th>Fecha y hora</th>
                     {columnas.map((c) => (
                       <th key={c.sensorId}>{c.etiqueta}</th>
@@ -144,9 +144,9 @@ function TablaDatos() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filas.map((fila) => (
+                  {filas.map((fila, i) => (
                     <tr key={fila.fechaHora}>
-                      <td>{fila.id}</td>
+                      <td>{filas.length - i}</td>
                       <td>{tabFechaHora(fila.fechaHora)}</td>
                       {columnas.map((c) => (
                         <td key={c.sensorId}>

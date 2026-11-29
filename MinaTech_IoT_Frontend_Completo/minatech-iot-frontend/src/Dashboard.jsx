@@ -108,7 +108,7 @@ function Dashboard() {
             cambiados.forEach((id) => delete siguiente[id]);
             return siguiente;
           });
-        }, 900);
+        }, 2300);
       }
 
       setLecturas(datos);

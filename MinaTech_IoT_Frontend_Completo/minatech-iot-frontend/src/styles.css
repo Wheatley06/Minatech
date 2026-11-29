@@ -415,12 +415,18 @@ body {
 /* Destello breve cuando llega un valor nuevo para ese sensor: ayuda a ver
    qué tarjeta acaba de actualizarse sin comparar números a ojo. */
 .tarjeta-variable.destello {
-  animation: destelloPanel 900ms ease-out;
+  animation: destelloPanel 2200ms ease-in-out;
 }
 
+/* Brillo suave: sube despacio, llega a un resplandor tenue y se desvanece sin cortes. */
 @keyframes destelloPanel {
-  0% { box-shadow: 0 0 0 1px var(--acento-vivo), 0 0 24px 2px rgba(255, 205, 17, 0.35), 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
-  100% { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
+  0%   { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 0 0 0 rgba(255, 205, 17, 0), 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
+  35%  { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 0 0 1px rgba(255, 205, 17, 0.45), 0 0 18px 0 rgba(255, 205, 17, 0.18), 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
+  100% { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 0 0 0 rgba(255, 205, 17, 0), 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-variable.destello { animation: none; }
 }
 
 .tarjeta-variable-top {
@@ -1217,14 +1223,27 @@ h1, .sidebar-logo-texto, .auth-logo-texto {
 .tabla-valores-unidad { font-weight: 400; font-size: 0.78em; color: var(--panel-texto-secundario); }
 .tabla-valores-rango { font-size: 0.78em; color: var(--panel-texto-secundario); }
 
-/* En el PDF: portada y resumen en vertical; desde "Detalle por sensor" en hoja horizontal. */
-@page { size: A4 portrait; margin: 12mm; }
-@page horizontal { size: A4 landscape; margin: 10mm; }
+/* En el PDF: portada y resumen en vertical; desde "Detalle por sensor" en hoja horizontal.
+   Margen de seguridad: el del @page mas un relleno que se repite en cada hoja (box-decoration-break),
+   para que nada quede pegado al borde aunque el dialogo de impresion use "Margenes: Ninguno". */
+@page { size: A4 portrait; margin: 8mm; }
+@page horizontal { size: A4 landscape; margin: 8mm; }
 @media print {
   :root { --aumento-letra: 0px; }
+  .reporte-claro {
+    padding: 6mm !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
   .reporte-horizontal { page: horizontal; break-before: page; }
-  .reporte-horizontal .tabla { font-size: 11px; }
-  .reporte-horizontal .tabla th, .reporte-horizontal .tabla td { padding: 4px 6px; }
+  /* Las tablas largas SI pueden partirse entre hojas (antes el titulo quedaba solo en una hoja). */
+  .reporte-horizontal .tarjeta, .reporte-horizontal table, .reporte-horizontal .tabla-wrap { break-inside: auto; }
+  .reporte-horizontal .barra-acciones { break-after: avoid; }
+  .reporte-horizontal .tabla-wrap { overflow: visible !important; }
+  .reporte-horizontal .tabla { width: 100%; font-size: 10px; }
+  .reporte-horizontal .tabla th, .reporte-horizontal .tabla td { padding: 3px 5px; }
+  .reporte-horizontal .tabla-valores th, .reporte-horizontal .tabla-valores td { white-space: normal; }
   .reporte-horizontal thead { display: table-header-group; }
   .reporte-horizontal tr { break-inside: avoid; }
+  .reporte-claro .tarjeta { margin-top: 0; }
 }
