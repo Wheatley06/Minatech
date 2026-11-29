@@ -5,6 +5,7 @@ import com.minatech.iot.domain.EquipoMecanico;
 import com.minatech.iot.domain.SensorMina;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
 import com.minatech.iot.repository.LecturaTelemetriaRepository;
+import com.minatech.iot.tiemporeal.TiempoRealService;
 import com.minatech.iot.repository.SensorMinaRepository;
 import com.minatech.iot.sensor.dto.LecturaHistorialResponse;
 import com.minatech.iot.sensor.dto.SensorMinaRequest;
@@ -21,10 +22,13 @@ public class SensorMinaService {
     private final SensorMinaRepository sensorMinaRepository;
     private final EquipoMecanicoRepository equipoMecanicoRepository;
     private final LecturaTelemetriaRepository lecturaTelemetriaRepository;
+    private final TiempoRealService tiempoReal;
 
     public SensorMinaService(SensorMinaRepository sensorMinaRepository,
                               EquipoMecanicoRepository equipoMecanicoRepository,
-                              LecturaTelemetriaRepository lecturaTelemetriaRepository) {
+                              LecturaTelemetriaRepository lecturaTelemetriaRepository,
+                              TiempoRealService tiempoReal) {
+        this.tiempoReal = tiempoReal;
         this.sensorMinaRepository = sensorMinaRepository;
         this.equipoMecanicoRepository = equipoMecanicoRepository;
         this.lecturaTelemetriaRepository = lecturaTelemetriaRepository;
@@ -58,6 +62,7 @@ public class SensorMinaService {
         sensor.setUmbralCritico(request.getUmbralCritico());
 
         SensorMina guardado = sensorMinaRepository.save(sensor);
+        tiempoReal.notificar("catalogo");
         return SensorMinaResponse.desde(guardado);
     }
 
@@ -78,6 +83,7 @@ public class SensorMinaService {
         sensor.setUmbralCritico(request.getUmbralCritico());
 
         SensorMina guardado = sensorMinaRepository.save(sensor);
+        tiempoReal.notificar("catalogo");
         return SensorMinaResponse.desde(guardado);
     }
 

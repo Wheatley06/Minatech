@@ -50,6 +50,8 @@ function PlanMantenimiento() {
     cargarTodo();
   }, []);
 
+  useTiempoReal(["plan", "catalogo"], cargarTodo);
+
   function actualizar(campo, valor) {
     setForm((prev) => ({ ...prev, [campo]: valor }));
   }

@@ -49,14 +49,11 @@ function AlertasRiesgo() {
   useEffectAl(() => {
     primeraCargaHecha.current = false;
     cargar();
-    // Refresco automático cada 1s. Como el backend ahora solo genera una
-    // alerta por transición Normal -> Alerta (no una por cada mensaje MQTT
-    // mientras el sensor se queda en el mismo estado), un intervalo corto
-    // no inunda la tabla: simplemente hace que una alerta nueva aparezca
-    // casi al instante de ocurrir.
-    const intervalo = setInterval(cargar, 1000);
-    return () => clearInterval(intervalo);
   }, [soloPendientes]);
+
+  // En vivo: el backend avisa en cuanto se genera o se atiende una alerta, así que ya no hace falta
+  // consultar cada segundo (queda un respaldo cada 30 s, o cada 2 s si se cae la conexión en vivo).
+  useTiempoReal(["alerta"], cargar);
 
   async function marcarAtendida(id) {
     setAtendiendoId(id);

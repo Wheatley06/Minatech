@@ -52,9 +52,9 @@ function BitacoraEventos() {
 
   useEffectBit(() => {
     cargar();
-    const intervalo = setInterval(cargar, 5000);
-    return () => clearInterval(intervalo);
   }, []);
+
+  useTiempoReal(["telemetria", "alerta", "plan", "catalogo"], cargar);
 
   return (
     <div>

@@ -215,7 +215,7 @@ function MapaSatelital({ equipos, conectividad }) {
       if (!marcador) {
         // circleMarker se dibuja en el propio canvas/SVG de Leaflet: no
         // depende de imagenes ni de CSS externo para verse siempre.
-        marcador = L.circleMarker(posicion, { radius: 9, weight: 3, color: "#0a141f", fillOpacity: 1 });
+        marcador = L.circleMarker(posicion, { radius: 9, weight: 3, color: "#0d0e10", fillOpacity: 1 });
         marcador.bindTooltip(eq.nombre, { permanent: true, direction: "right", offset: [10, 0], className: "etiqueta-equipo-mapa" });
         marcador.bindPopup("");
         grupo.addLayer(marcador);
@@ -285,9 +285,10 @@ function MapaEquipos() {
 
   useEffectMapa(() => {
     cargar();
-    const intervalo = setInterval(cargar, 10000);
-    return () => clearInterval(intervalo);
   }, []);
+
+  // 10 s de respaldo: el estado de conectividad de cada equipo depende de cuánto hace que llegó su último dato.
+  useTiempoReal(["telemetria", "catalogo", "alerta"], cargar, 10000);
 
   const conectividad = calcularConectividad(lecturas);
   const posicionados = equipos.filter((eq) => eq.posX != null && eq.posY != null);

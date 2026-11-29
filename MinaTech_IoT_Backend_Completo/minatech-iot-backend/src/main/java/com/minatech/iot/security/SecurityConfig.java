@@ -1,6 +1,7 @@
 package com.minatech.iot.security;
 
 import org.springframework.context.annotation.Bean;
+import jakarta.servlet.DispatcherType;
 import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -63,6 +64,9 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Las conexiones de tiempo real (SSE) ya se autorizaron al abrirse; sus despachos
+                        // internos posteriores (asincronos / de error) no deben volver a pedir login.
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         // Permisos por rol: MINERO_OPERADOR solo lee; JEFE_OPERACIONES ademas

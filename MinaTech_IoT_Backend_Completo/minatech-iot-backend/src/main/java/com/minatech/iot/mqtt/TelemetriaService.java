@@ -12,6 +12,7 @@ import com.minatech.iot.repository.AlertaRiesgoRepository;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
 import com.minatech.iot.repository.LecturaTelemetriaRepository;
 import com.minatech.iot.repository.SensorMinaRepository;
+import com.minatech.iot.tiemporeal.TiempoRealService;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -39,12 +40,15 @@ public class TelemetriaService {
     private final SensorMinaRepository sensorMinaRepository;
     private final LecturaTelemetriaRepository lecturaTelemetriaRepository;
     private final AlertaRiesgoRepository alertaRiesgoRepository;
+    private final TiempoRealService tiempoReal;
 
     public TelemetriaService(
             EquipoMecanicoRepository equipoMecanicoRepository,
             SensorMinaRepository sensorMinaRepository,
             LecturaTelemetriaRepository lecturaTelemetriaRepository,
-            AlertaRiesgoRepository alertaRiesgoRepository) {
+            AlertaRiesgoRepository alertaRiesgoRepository,
+            TiempoRealService tiempoReal) {
+        this.tiempoReal = tiempoReal;
         this.equipoMecanicoRepository = equipoMecanicoRepository;
         this.sensorMinaRepository = sensorMinaRepository;
         this.lecturaTelemetriaRepository = lecturaTelemetriaRepository;
@@ -71,6 +75,7 @@ public class TelemetriaService {
                         entrada.getKey(), payload.getEquipoId(), ex.getMessage(), ex);
             }
         }
+        tiempoReal.notificar("telemetria");
     }
 
     private EquipoMecanico obtenerOCrearEquipo(Long equipoId) {
@@ -114,6 +119,7 @@ public class TelemetriaService {
                     nivelRiesgo,
                     "Generada automáticamente por telemetría MQTT (estado_simulacion=" + dato.getEstadoSimulacion() + ")");
             alertaRiesgoRepository.save(alerta);
+            tiempoReal.notificar("alerta");
         }
     }
 

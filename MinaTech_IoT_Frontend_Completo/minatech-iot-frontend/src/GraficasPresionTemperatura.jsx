@@ -1,9 +1,9 @@
 const { useState: useStatePT, useEffect: useEffectPT } = React;
 
-const COLOR_PRESION_1 = "#0ea5e9";
-const COLOR_PRESION_2 = "#0284c7";
-const COLOR_TEMPERATURA_1 = "#ef4444";
-const COLOR_TEMPERATURA_2 = "#f97316";
+const COLOR_PRESION_1 = "#4FA3E0";
+const COLOR_PRESION_2 = "#2F7FB8";
+const COLOR_TEMPERATURA_1 = "#F2682A";
+const COLOR_TEMPERATURA_2 = "#FFA45C";
 
 function aPuntosDeTiempo(historial) {
   return (historial || []).map((h) => [new Date(h.fechaHora).getTime(), h.valor]);
@@ -41,7 +41,7 @@ function anotacionesUmbral(sensores, color) {
       strokeDashArray: 5,
       label: {
         text: `Umbral ${s.nombre}`,
-        style: { color: "#0a141f", background: color, fontSize: tamLetra(11) },
+        style: { color: "#0d0e10", background: color, fontSize: tamLetra(11) },
         position: "left",
       },
     }));
@@ -84,13 +84,13 @@ function opcionesGauge(nombre, datos, color) {
     plotOptions: {
       radialBar: {
         hollow: { size: "55%", background: "transparent" },
-        track: { background: "rgba(148, 197, 217, 0.12)", strokeWidth: "100%" },
+        track: { background: "rgba(255, 255, 255, 0.12)", strokeWidth: "100%" },
         dataLabels: {
-          name: { text: nombre, fontSize: tamLetra(13), color: "#8fa6bd", offsetY: -8 },
+          name: { text: nombre, fontSize: tamLetra(13), color: "#9da0a7", offsetY: -8 },
           value: {
             fontSize: tamLetra(22),
             fontWeight: 700,
-            color: "#e7eef5",
+            color: "#f3f3f1",
             offsetY: 4,
             fontFamily: "ui-monospace, Consolas, monospace",
             formatter: () => `${datos.valor}${datos.unidad ? " " + datos.unidad : ""}`,
@@ -149,29 +149,29 @@ function GraficasPresionTemperatura() {
 
   useEffectPT(() => {
     cargar();
-    const intervalo = setInterval(cargar, 5000);
-    return () => clearInterval(intervalo);
   }, []);
+
+  useTiempoReal(["telemetria", "catalogo"], cargar);
 
   const t1 = sensoresClave["temperatura_1"];
   const t2 = sensoresClave["temperatura_2"];
 
   const opcionesArea = {
-    chart: { animations: { easing: "easeinout", speed: 400 }, foreColor: "#8fa6bd" },
-    title: { text: "Temperatura (1 y 2)", style: { fontSize: tamLetra(14), fontWeight: 600, color: "#e7eef5" } },
+    chart: { animations: { easing: "easeinout", speed: 400 }, foreColor: "#9da0a7" },
+    title: { text: "Temperatura (1 y 2)", style: { fontSize: tamLetra(14), fontWeight: 600, color: "#f3f3f1" } },
     colors: [COLOR_TEMPERATURA_1, COLOR_TEMPERATURA_2],
     stroke: { curve: "smooth", width: 2 },
     fill: { type: "gradient", gradient: { opacityFrom: 0.4, opacityTo: 0.04 } },
     dataLabels: { enabled: false },
-    grid: { borderColor: "rgba(148, 197, 217, 0.14)", strokeDashArray: 3 },
+    grid: { borderColor: "rgba(255, 255, 255, 0.14)", strokeDashArray: 3 },
     xaxis: { type: "datetime", labels: { datetimeUTC: false } },
     yaxis: {
       title: { text: unidadTemp },
       labels: { formatter: (v) => (v == null ? "" : v.toFixed(1)), style: { fontFamily: "ui-monospace, Consolas, monospace" } },
     },
     tooltip: { x: { format: "HH:mm:ss" }, theme: "dark" },
-    legend: { show: true, position: "top", labels: { colors: "#e7eef5" } },
-    noData: { text: "Esperando lecturas...", style: { color: "#8fa6bd" } },
+    legend: { show: true, position: "top", labels: { colors: "#f3f3f1" } },
+    noData: { text: "Esperando lecturas...", style: { color: "#9da0a7" } },
     ...(() => {
       const anotaciones = anotacionesUmbral([t1, t2].filter(Boolean), COLOR_TEMPERATURA_1);
       return anotaciones ? { annotations: anotaciones } : {};

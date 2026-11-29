@@ -8,6 +8,7 @@ import com.minatech.iot.mantenimiento.dto.PlanMantenimientoResponse;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
 import com.minatech.iot.repository.PlanMantenimientoRepository;
 import com.minatech.iot.repository.UsuarioRepository;
+import com.minatech.iot.tiemporeal.TiempoRealService;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -20,10 +21,13 @@ public class PlanMantenimientoService {
     private final EquipoMecanicoRepository equipoMecanicoRepository;
 
     private final UsuarioRepository usuarioRepository;
+    private final TiempoRealService tiempoReal;
 
     public PlanMantenimientoService(PlanMantenimientoRepository planMantenimientoRepository,
                                      EquipoMecanicoRepository equipoMecanicoRepository,
-                                     UsuarioRepository usuarioRepository) {
+                                     UsuarioRepository usuarioRepository,
+                                     TiempoRealService tiempoReal) {
+        this.tiempoReal = tiempoReal;
         this.usuarioRepository = usuarioRepository;
         this.planMantenimientoRepository = planMantenimientoRepository;
         this.equipoMecanicoRepository = equipoMecanicoRepository;
@@ -54,6 +58,7 @@ public class PlanMantenimientoService {
                 .orElse(emailUsuario));
 
         PlanMantenimiento guardado = planMantenimientoRepository.save(plan);
+        tiempoReal.notificar("plan");
         return PlanMantenimientoResponse.desde(guardado);
     }
 }

@@ -1,9 +1,9 @@
 const { useState: useStateVG, useEffect: useEffectVG } = React;
 
-const COLOR_VIBRACION_1 = "#6366f1";
-const COLOR_VIBRACION_2 = "#a855f7";
-const COLOR_GAS_1 = "#f59e0b";
-const COLOR_GAS_2 = "#ea580c";
+const COLOR_VIBRACION_1 = "#FFCD11";
+const COLOR_VIBRACION_2 = "#FFF2B0";
+const COLOR_GAS_1 = "#B8C0CC";
+const COLOR_GAS_2 = "#E2E6EC";
 
 /** [{valor, fechaHora}, ...] -> [[timestampMs, valor], ...] que espera ApexCharts en ejes de tipo "datetime". */
 function aPuntosDeTiempo(historial) {
@@ -43,7 +43,7 @@ function anotacionesUmbral(sensores, color) {
       strokeDashArray: 5,
       label: {
         text: `Umbral ${s.nombre}`,
-        style: { color: "#0a141f", background: color, fontSize: tamLetra(11) },
+        style: { color: "#0d0e10", background: color, fontSize: tamLetra(11) },
         position: "left",
       },
     }));
@@ -52,20 +52,20 @@ function anotacionesUmbral(sensores, color) {
 
 function opcionesLinea(titulo, unidad, colores, annotations) {
   return {
-    chart: { animations: { easing: "easeinout", speed: 400 }, foreColor: "#8fa6bd" },
-    title: { text: titulo, style: { fontSize: tamLetra(14), fontWeight: 600, color: "#e7eef5" } },
+    chart: { animations: { easing: "easeinout", speed: 400 }, foreColor: "#9da0a7" },
+    title: { text: titulo, style: { fontSize: tamLetra(14), fontWeight: 600, color: "#f3f3f1" } },
     colors: colores,
     stroke: { curve: "smooth", width: 2.5 },
     dataLabels: { enabled: false },
-    grid: { borderColor: "rgba(148, 197, 217, 0.14)", strokeDashArray: 3 },
+    grid: { borderColor: "rgba(255, 255, 255, 0.14)", strokeDashArray: 3 },
     xaxis: { type: "datetime", labels: { datetimeUTC: false } },
     yaxis: {
       title: { text: unidad },
       labels: { formatter: (v) => (v == null ? "" : v.toFixed(1)), style: { fontFamily: "ui-monospace, Consolas, monospace" } },
     },
     tooltip: { x: { format: "HH:mm:ss" }, theme: "dark" },
-    legend: { show: colores.length > 1, position: "top", labels: { colors: "#e7eef5" } },
-    noData: { text: "Esperando lecturas...", style: { color: "#8fa6bd" } },
+    legend: { show: colores.length > 1, position: "top", labels: { colors: "#f3f3f1" } },
+    noData: { text: "Esperando lecturas...", style: { color: "#9da0a7" } },
     ...(annotations ? { annotations } : {}),
   };
 }
@@ -125,9 +125,9 @@ function GraficasVibracionGas() {
 
   useEffectVG(() => {
     cargar();
-    const intervalo = setInterval(cargar, 5000);
-    return () => clearInterval(intervalo);
   }, []);
+
+  useTiempoReal(["telemetria", "catalogo"], cargar);
 
   const v1 = sensoresClave["vibracion_1"];
   const v2 = sensoresClave["vibracion_2"];
@@ -155,7 +155,7 @@ function GraficasVibracionGas() {
                 "Vibración (1 y 2)",
                 unidades.vibracion,
                 [COLOR_VIBRACION_1, COLOR_VIBRACION_2],
-                anotacionesUmbral([v1, v2].filter(Boolean), "#a855f7")
+                anotacionesUmbral([v1, v2].filter(Boolean), COLOR_VIBRACION_2)
               )}
             />
             <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>

@@ -202,9 +202,9 @@ function Reportes() {
   }
 
   // ------------------------------------------------------------------ graficos
-  const colorTexto = claro ? "#334155" : "#8fa6bd";
-  const colorTitulo = claro ? "#0f172a" : "#e7eef5";
-  const colorGrilla = claro ? "#e2e8f0" : "rgba(148, 197, 217, 0.14)";
+  const colorTexto = claro ? "#334155" : "#9da0a7";
+  const colorTitulo = claro ? "#0f172a" : "#f3f3f1";
+  const colorGrilla = claro ? "#e2e8f0" : "rgba(255, 255, 255, 0.14)";
   const tema = claro ? "light" : "dark";
 
   let graficaSerie = null;
@@ -233,7 +233,7 @@ function Reportes() {
           options={{
             ...baseOpciones,
             title: { text: "Valor del sensor por " + rep.granularidad.toLowerCase(), style: { fontSize: tamLetra(14), fontWeight: 600, color: colorTitulo } },
-            colors: ["#14b8a6", "#0ea5e9", "#ef4444"],
+            colors: ["#FFCD11", "#4FA3E0", "#F2682A"],
             stroke: { curve: "smooth", width: 2 },
             xaxis: { categories: etiquetas },
             yaxis: { labels: { formatter: (v) => (v == null ? "" : v.toFixed(1)) } },
@@ -278,7 +278,7 @@ function Reportes() {
             colors: Object.keys(rep.alertasPorNivel).map((n) => REP_COLOR_NIVEL[n]),
             title: { text: "Alertas por nivel", style: { fontSize: tamLetra(14), fontWeight: 600, color: colorTitulo } },
             legend: { show: true, position: "bottom", labels: { colors: colorTitulo } },
-            stroke: { colors: [claro ? "#ffffff" : "#14263b"] },
+            stroke: { colors: [claro ? "#ffffff" : "#1d1f23"] },
           }}
         />
       );

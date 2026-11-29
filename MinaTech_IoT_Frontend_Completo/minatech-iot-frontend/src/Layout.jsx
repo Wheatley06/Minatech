@@ -10,6 +10,21 @@ const PAGINAS = [
   { id: "usuarios", titulo: "Usuarios", icono: "Usuario" },
 ];
 
+/** Punto "En vivo" del menú: verde si la conexión de tiempo real está abierta, ámbar si se está reconectando. */
+function EstadoEnVivo() {
+  const [conectado, setConectado] = React.useState(false);
+  React.useEffect(() => TiempoReal.observarEstado(setConectado), []);
+  return (
+    <div
+      className="estado-en-vivo"
+      title={conectado ? "Recibiendo datos en tiempo real" : "Sin conexión en vivo: se consulta cada pocos segundos"}
+    >
+      <span className={"estado-en-vivo-punto" + (conectado ? " activo" : "")}></span>
+      {conectado ? "En vivo" : "Reconectando..."}
+    </div>
+  );
+}
+
 function Layout({ usuario, paginaActual, irA, cerrarSesion, children }) {
   return (
     <div className="layout">
@@ -38,6 +53,7 @@ function Layout({ usuario, paginaActual, irA, cerrarSesion, children }) {
         </nav>
 
         <div className="sidebar-footer">
+          <EstadoEnVivo />
           <div className="sidebar-usuario">
             <strong>{usuario.nombres} {usuario.apellidos}</strong>
             <span>{formatearRol(usuario.rol)}</span>

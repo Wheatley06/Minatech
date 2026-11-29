@@ -8,10 +8,10 @@ const ICONO_POR_TIPO = {
 };
 
 const COLOR_POR_TIPO = {
-  VIBRACION: "#6366f1",
-  GAS: "#f59e0b",
-  PRESION: "#0ea5e9",
-  TEMPERATURA: "#ef4444",
+  VIBRACION: "#FFCD11",
+  GAS: "#B8C0CC",
+  PRESION: "#4FA3E0",
+  TEMPERATURA: "#F2682A",
 };
 
 function badgeEstadoSimulacion(estado) {
@@ -117,10 +117,11 @@ function Dashboard() {
 
   useEffectDash(() => {
     cargar();
-    // Refresco automático cada 15s para reflejar la telemetría MQTT entrante.
-    const intervalo = setInterval(cargar, 15000);
-    return () => clearInterval(intervalo);
   }, []);
+
+  // En vivo: el backend avisa cuando llega telemetría o cambia una alerta/equipo. El respaldo de
+  // 10 s hace que un sensor que dejó de enviar datos pase a "sin datos" aunque no llegue nada nuevo.
+  useTiempoReal(["telemetria", "alerta", "catalogo"], cargar, 10000);
 
   if (vista === "vibracion-gas") {
     return (

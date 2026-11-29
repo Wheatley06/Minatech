@@ -1,14 +1,14 @@
 :root {
   /* Aumento general del tamano de letra: se suma a cada font-size. Se puede cambiar por pantalla (p. ej. movil) con un media query. */
   --aumento-letra: 4px;
-  --azul-oscuro: #101b2d;
-  --azul-medio: #16243b;
-  --teal: #14b8a6;
-  --teal-oscuro: #0d9488;
-  --gris-fondo: #f4f6f9;
-  --gris-borde: #e2e8f0;
-  --texto-principal: #1e293b;
-  --texto-secundario: #64748b;
+  --azul-oscuro: #111214;
+  --azul-medio: #1b1c1f;
+  --acento: #FFCD11; /* amarillo de maquinaria pesada (inspirado en Caterpillar) */
+  --acento-oscuro: #E6B400;
+  --gris-fondo: #f3f3f1;
+  --gris-borde: #e3e3df;
+  --texto-principal: #1a1a1a;
+  --texto-secundario: #6b6b66;
   --rojo: #ef4444;
   --naranja: #f59e0b;
   --amarillo: #eab308;
@@ -19,15 +19,15 @@
      azulado profundo en vez de negro puro, paneles ligeramente mas claros
      que el fondo (como si estuvieran "iluminados" desde dentro), acentos
      cian/teal reservados para datos en vivo y estados. No toca Login/Registro. */
-  --panel-fondo-1: #0a141f;
-  --panel-fondo-2: #0f2032;
-  --panel-superficie: #14263b;
-  --panel-superficie-hover: #1a2f47;
-  --panel-borde: rgba(148, 197, 217, 0.14);
-  --panel-borde-fuerte: rgba(148, 197, 217, 0.28);
-  --panel-texto: #e7eef5;
-  --panel-texto-secundario: #8fa6bd;
-  --panel-cian: #22d3ee;
+  --panel-fondo-1: #0d0e10;
+  --panel-fondo-2: #17181b;
+  --panel-superficie: #1d1f23;
+  --panel-superficie-hover: #26292e;
+  --panel-borde: rgba(255, 255, 255, 0.14);
+  --panel-borde-fuerte: rgba(255, 255, 255, 0.28);
+  --panel-texto: #f3f3f1;
+  --panel-texto-secundario: #9da0a7;
+  --acento-vivo: #FFCD11;
   --fuente-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
 }
 
@@ -54,7 +54,7 @@ body {
      oscuro encima (mismos tonos azules que antes) para que la tarjeta de
      login/registro siga siendo legible sobre cualquier parte de la imagen. */
   background-image:
-    linear-gradient(135deg, rgba(16, 27, 45, 0.88), rgba(22, 36, 59, 0.82)),
+    linear-gradient(135deg, rgba(13, 14, 16, 0.9), rgba(27, 28, 31, 0.84)),
     url("assets/auth-fondo-mina.webp");
   background-size: cover;
   background-position: center;
@@ -82,11 +82,11 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: var(--teal);
+  background: var(--acento);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: #111214;
 }
 
 .auth-logo-texto {
@@ -129,8 +129,8 @@ body {
 .campo select:focus,
 .campo textarea:focus {
   outline: none;
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(255, 205, 17, 0.28);
 }
 
 .fila-dos-columnas {
@@ -144,8 +144,8 @@ body {
   padding: 11px 16px;
   border: none;
   border-radius: 8px;
-  background: var(--teal);
-  color: #fff;
+  background: var(--acento);
+  color: #111214;
   font-size: calc(15px + var(--aumento-letra));
   font-weight: 600;
   cursor: pointer;
@@ -153,7 +153,7 @@ body {
 }
 
 .boton-primario:hover {
-  background: var(--teal-oscuro);
+  background: var(--acento-oscuro);
 }
 
 .boton-primario:disabled {
@@ -182,7 +182,7 @@ body {
 .enlace-auth button {
   background: none;
   border: none;
-  color: var(--teal-oscuro);
+  color: #8a6a00;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -237,11 +237,11 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: var(--teal);
+  background: var(--acento);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: #111214;
   flex-shrink: 0;
 }
 
@@ -280,8 +280,9 @@ body {
 }
 
 .sidebar-nav button.activo {
-  background: var(--teal);
-  color: #fff;
+  background: rgba(255, 205, 17, 0.12);
+  color: var(--acento);
+  box-shadow: inset 3px 0 0 var(--acento);
 }
 
 .sidebar-footer {
@@ -328,9 +329,9 @@ body {
   color: var(--panel-texto);
   background-color: var(--panel-fondo-1);
   background-image:
-    radial-gradient(ellipse 900px 520px at 12% -10%, rgba(34, 211, 238, 0.09), transparent 60%),
-    linear-gradient(rgba(148, 197, 217, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 197, 217, 0.055) 1px, transparent 1px),
+    radial-gradient(ellipse 900px 520px at 12% -10%, rgba(255, 205, 17, 0.09), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
     linear-gradient(165deg, var(--panel-fondo-2), var(--panel-fondo-1) 55%);
   background-size: auto, 44px 44px, 44px 44px, auto;
   background-position: 0 0, -1px -1px, -1px -1px, 0 0;
@@ -418,7 +419,7 @@ body {
 }
 
 @keyframes destelloPanel {
-  0% { box-shadow: 0 0 0 1px var(--panel-cian), 0 0 24px 2px rgba(34, 211, 238, 0.35), 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
+  0% { box-shadow: 0 0 0 1px var(--acento-vivo), 0 0 24px 2px rgba(255, 205, 17, 0.35), 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
   100% { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 32px -16px rgba(0, 0, 0, 0.55); }
 }
 
@@ -481,14 +482,14 @@ body {
 }
 
 .pulso-dot.vivo {
-  background: var(--panel-cian);
-  box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6);
+  background: var(--acento-vivo);
+  box-shadow: 0 0 0 0 rgba(255, 205, 17, 0.6);
   animation: pulsoVivo 2s ease-in-out infinite;
 }
 
 @keyframes pulsoVivo {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
-  50% { opacity: 0.45; box-shadow: 0 0 0 4px rgba(34, 211, 238, 0); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 205, 17, 0.45); }
+  50% { opacity: 0.45; box-shadow: 0 0 0 4px rgba(255, 205, 17, 0); }
 }
 
 /* Fila mín/máx/promedio debajo de una gráfica de tendencia — da contexto
@@ -604,7 +605,7 @@ body {
 }
 
 .nodo-equipo-sensor-punto.vivo {
-  background: var(--panel-cian);
+  background: var(--acento-vivo);
 }
 
 /* ---------- Bitácora de actividad ---------- */
@@ -637,8 +638,8 @@ body {
 }
 
 .evento-tiempo-punto.alerta { background: #f87171; }
-.evento-tiempo-punto.sensor { background: var(--panel-cian); }
-.evento-tiempo-punto.equipo { background: #a855f7; }
+.evento-tiempo-punto.sensor { background: var(--acento-vivo); }
+.evento-tiempo-punto.equipo { background: #4FA3E0; }
 
 .evento-tiempo-cabecera {
   display: flex;
@@ -673,7 +674,7 @@ body {
 .badge-alerta { background: rgba(234, 179, 8, 0.14); color: #fbd34d; border-color: rgba(234, 179, 8, 0.35); }
 .badge-advertencia { background: rgba(245, 158, 11, 0.14); color: #fbaf4d; border-color: rgba(245, 158, 11, 0.35); }
 .badge-critico { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
-.badge-sin-datos { background: rgba(148, 197, 217, 0.1); color: var(--panel-texto-secundario); border-color: var(--panel-borde); }
+.badge-sin-datos { background: rgba(255, 255, 255, 0.1); color: var(--panel-texto-secundario); border-color: var(--panel-borde); }
 
 .badge-bajo { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
 .badge-medio { background: rgba(234, 179, 8, 0.14); color: #fbd34d; border-color: rgba(234, 179, 8, 0.35); }
@@ -729,7 +730,7 @@ table.tabla tr:last-child td {
   padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--panel-borde-fuerte);
-  background: rgba(148, 197, 217, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   font-size: calc(13px + var(--aumento-letra));
   font-weight: 600;
   cursor: pointer;
@@ -738,14 +739,14 @@ table.tabla tr:last-child td {
 }
 
 .filtro-boton:hover {
-  background: rgba(34, 211, 238, 0.1);
+  background: rgba(255, 205, 17, 0.1);
   color: var(--panel-texto);
 }
 
 .filtro-boton.activo {
-  background: var(--teal);
-  color: #04221f;
-  border-color: var(--teal);
+  background: var(--acento);
+  color: #111214;
+  border-color: var(--acento);
 }
 
 .boton-mini {
@@ -753,8 +754,8 @@ table.tabla tr:last-child td {
   font-size: calc(12px + var(--aumento-letra));
   border-radius: 6px;
   border: none;
-  background: var(--teal);
-  color: #fff;
+  background: var(--acento);
+  color: #111214;
   cursor: pointer;
   font-weight: 600;
 }
@@ -772,8 +773,8 @@ table.tabla tr:last-child td {
 }
 
 .contenido .boton-secundario:hover {
-  background: rgba(148, 197, 217, 0.08);
-  border-color: var(--panel-cian);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--acento-vivo);
 }
 
 .contenido .campo label {
@@ -791,8 +792,8 @@ table.tabla tr:last-child td {
 .contenido .campo input:focus,
 .contenido .campo select:focus,
 .contenido .campo textarea:focus {
-  border-color: var(--panel-cian);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+  border-color: var(--acento-vivo);
+  box-shadow: 0 0 0 3px rgba(255, 205, 17, 0.15);
 }
 
 .contenido .mensaje-error {
@@ -893,7 +894,7 @@ table.tabla tr:last-child td {
   min-width: 110px;
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(148, 197, 217, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--panel-borde);
 }
 
@@ -927,9 +928,9 @@ table.tabla tr:last-child td {
      cuadrícula técnica del tema (la misma de las otras pantallas) encima,
      para mantener el look de "panel industrial" sobre el plano real. */
   background-image:
-    linear-gradient(rgba(148, 197, 217, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 197, 217, 0.12) 1px, transparent 1px),
-    linear-gradient(rgba(10, 20, 31, 0.15), rgba(10, 20, 31, 0.15)),
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(rgba(13, 14, 16, 0.15), rgba(13, 14, 16, 0.15)),
     url("assets/plano-mina.png");
   /* El plano se estira para llenar todo el recuadro (100% 100%), asi las
      posiciones X/Y en porcentaje siguen cayendo sobre el mismo punto del dibujo. */
@@ -954,7 +955,7 @@ table.tabla tr:last-child td {
   height: 20px;
   border-radius: 50%;
   border: 2px solid var(--panel-fondo-1);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+  box-shadow: 0 0 0 3px rgba(255, 205, 17, 0.12);
 }
 
 .nodo-equipo.todo-bien .nodo-equipo-punto { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
@@ -965,7 +966,7 @@ table.tabla tr:last-child td {
   font-size: calc(12px + var(--aumento-letra));
   font-weight: 600;
   color: var(--panel-texto);
-  background: rgba(10, 20, 31, 0.85);
+  background: rgba(13, 14, 16, 0.85);
   padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -1030,7 +1031,7 @@ table.tabla tr:last-child td {
 }
 
 .evento-marcador.tipo-alerta { background: rgba(239, 68, 68, 0.14); color: #f87171; }
-.evento-marcador.tipo-equipo { background: rgba(34, 211, 238, 0.14); color: var(--panel-cian); }
+.evento-marcador.tipo-equipo { background: rgba(255, 205, 17, 0.14); color: var(--acento-vivo); }
 .evento-marcador.tipo-sensor { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
 
 .evento-cuerpo {
@@ -1087,7 +1088,7 @@ table.tabla tr:last-child td {
   height: 16px;
   margin: -8px 0 0 -8px;
   border-radius: 50%;
-  border: 2px solid #0a141f;
+  border: 2px solid #0d0e10;
 }
 .marcador-satelital-etiqueta {
   position: absolute;
@@ -1097,13 +1098,13 @@ table.tabla tr:last-child td {
   font-size: calc(12px + var(--aumento-letra));
   font-weight: 600;
   color: #fff;
-  background: rgba(10, 20, 31, 0.78);
+  background: rgba(13, 14, 16, 0.78);
   padding: 2px 8px;
   border-radius: 6px;
 }
 
 .etiqueta-equipo-mapa {
-  background: rgba(10, 20, 31, 0.82);
+  background: rgba(13, 14, 16, 0.82);
   border: none;
   color: #fff;
   font-size: calc(12px + var(--aumento-letra));
@@ -1122,7 +1123,7 @@ table.tabla tr:last-child td {
   font-weight: 700;
   line-height: 30px;
   text-decoration: none;
-  color: #0a141f !important;
+  color: #0d0e10 !important;
   cursor: pointer;
 }
 
@@ -1157,3 +1158,55 @@ table.tabla tr:last-child td {
   .reporte-encabezado-impresion { display: block; margin-bottom: 12px; }
   .reporte-claro .tarjeta, .reporte-claro table { break-inside: avoid; }
 }
+
+/* ---------- Indicador "En vivo" (menu lateral) ---------- */
+.estado-en-vivo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: calc(12px + var(--aumento-letra));
+  color: var(--panel-texto-secundario);
+}
+.estado-en-vivo-punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--naranja);
+  flex-shrink: 0;
+}
+.estado-en-vivo-punto.activo {
+  background: var(--verde);
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+  animation: pulso-en-vivo 2s ease-out infinite;
+}
+@keyframes pulso-en-vivo {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .estado-en-vivo-punto.activo { animation: none; } }
+
+
+/* ---------- Identidad: amarillo de maquinaria pesada sobre grafito ---------- */
+h1, .sidebar-logo-texto, .auth-logo-texto {
+  font-family: "Barlow Semi Condensed", "Segoe UI", Roboto, Arial, sans-serif;
+  letter-spacing: 0.01em;
+}
+.contenido-header h1 {
+  font-weight: 700;
+  position: relative;
+  padding-left: 14px;
+}
+.contenido-header h1::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.14em;
+  bottom: 0.14em;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--acento);
+}
+::selection { background: rgba(255, 205, 17, 0.35); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }

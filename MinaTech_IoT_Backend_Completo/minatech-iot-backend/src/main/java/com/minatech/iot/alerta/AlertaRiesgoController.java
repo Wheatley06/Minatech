@@ -5,6 +5,7 @@ import com.minatech.iot.common.ApiException;
 import com.minatech.iot.domain.AlertaRiesgo;
 import com.minatech.iot.repository.AlertaRiesgoRepository;
 import com.minatech.iot.repository.UsuarioRepository;
+import com.minatech.iot.tiemporeal.TiempoRealService;
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -26,9 +27,12 @@ public class AlertaRiesgoController {
     private final AlertaRiesgoRepository alertaRiesgoRepository;
 
     private final UsuarioRepository usuarioRepository;
+    private final TiempoRealService tiempoReal;
 
     public AlertaRiesgoController(AlertaRiesgoRepository alertaRiesgoRepository,
-                                  UsuarioRepository usuarioRepository) {
+                                  UsuarioRepository usuarioRepository,
+                                  TiempoRealService tiempoReal) {
+        this.tiempoReal = tiempoReal;
         this.alertaRiesgoRepository = alertaRiesgoRepository;
         this.usuarioRepository = usuarioRepository;
     }
@@ -60,6 +64,7 @@ public class AlertaRiesgoController {
                 .map(u -> u.getNombres() + " " + u.getApellidos())
                 .orElse(principal.getName()));
         AlertaRiesgo guardada = alertaRiesgoRepository.save(alerta);
+        tiempoReal.notificar("alerta");
         return ResponseEntity.ok(AlertaRiesgoResponse.desde(guardada));
     }
 }

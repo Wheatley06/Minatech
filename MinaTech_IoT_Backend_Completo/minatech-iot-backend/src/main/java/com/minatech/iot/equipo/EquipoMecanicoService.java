@@ -5,6 +5,7 @@ import com.minatech.iot.domain.EquipoMecanico;
 import com.minatech.iot.equipo.dto.EquipoMecanicoRequest;
 import com.minatech.iot.equipo.dto.EquipoMecanicoResponse;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
+import com.minatech.iot.tiemporeal.TiempoRealService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,8 +21,10 @@ import org.springframework.stereotype.Service;
 public class EquipoMecanicoService {
 
     private final EquipoMecanicoRepository equipoMecanicoRepository;
+    private final TiempoRealService tiempoReal;
 
-    public EquipoMecanicoService(EquipoMecanicoRepository equipoMecanicoRepository) {
+    public EquipoMecanicoService(EquipoMecanicoRepository equipoMecanicoRepository, TiempoRealService tiempoReal) {
+        this.tiempoReal = tiempoReal;
         this.equipoMecanicoRepository = equipoMecanicoRepository;
     }
 
@@ -50,7 +53,9 @@ public class EquipoMecanicoService {
         equipo.setLatitud(request.getLatitud());
         equipo.setLongitud(request.getLongitud());
 
-        return EquipoMecanicoResponse.desde(equipoMecanicoRepository.save(equipo));
+        EquipoMecanico creado = equipoMecanicoRepository.save(equipo);
+        tiempoReal.notificar("catalogo");
+        return EquipoMecanicoResponse.desde(creado);
     }
 
     public EquipoMecanicoResponse actualizar(Long id, EquipoMecanicoRequest request) {
@@ -77,6 +82,8 @@ public class EquipoMecanicoService {
             equipo.setLongitud(request.getLongitud());
         }
 
-        return EquipoMecanicoResponse.desde(equipoMecanicoRepository.save(equipo));
+        EquipoMecanico actualizado = equipoMecanicoRepository.save(equipo);
+        tiempoReal.notificar("catalogo");
+        return EquipoMecanicoResponse.desde(actualizado);
     }
 }
