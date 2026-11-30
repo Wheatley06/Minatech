@@ -2,6 +2,8 @@ package com.minatech.iot.usuario;
 
 import com.minatech.iot.auth.dto.UsuarioResponse;
 import com.minatech.iot.common.ApiException;
+import com.minatech.iot.auth.RecuperacionService;
+import com.minatech.iot.correo.CorreoService;
 import com.minatech.iot.domain.Invitacion;
 import com.minatech.iot.domain.RolUsuario;
 import com.minatech.iot.domain.Usuario;
@@ -27,9 +29,43 @@ public class UsuarioAdminService {
     private final InvitacionRepository invitacionRepository;
     private final SecureRandom azar = new SecureRandom();
 
-    public UsuarioAdminService(UsuarioRepository usuarioRepository, InvitacionRepository invitacionRepository) {
+    private final CorreoService correo;
+    private final RecuperacionService recuperacion;
+
+    public UsuarioAdminService(UsuarioRepository usuarioRepository, InvitacionRepository invitacionRepository,
+                               CorreoService correo, RecuperacionService recuperacion) {
         this.usuarioRepository = usuarioRepository;
         this.invitacionRepository = invitacionRepository;
+        this.correo = correo;
+        this.recuperacion = recuperacion;
+    }
+
+    public RecuperacionService.CodigoGenerado generarCodigoRecuperacion(Long usuarioId) {
+        return recuperacion.generarParaAdmin(usuarioId);
+    }
+
+    /** Vuelve a enviar por correo una invitacion vigente. */
+    public InvitacionResponse reenviarInvitacion(Long id) {
+        Invitacion invitacion = invitacionRepository.findById(id)
+                .orElseThrow(() -> new ApiException("No existe una invitación con id " + id, HttpStatus.NOT_FOUND));
+        if (!invitacion.estaVigente()) {
+            throw new ApiException("Esa invitación ya fue usada o venció; crea una nueva.");
+        }
+        return enviarCorreo(invitacion);
+    }
+
+    private InvitacionResponse enviarCorreo(Invitacion i) {
+        if (!correo.estaActivo()) {
+            return InvitacionResponse.desde(i).conCorreo(false,
+                    "El correo no está configurado en el servidor: copia el código y envíalo tú.");
+        }
+        boolean ok = correo.enviar(i.getEmail(), "Invitación a MinaTech IoT",
+                "Te invitaron a MinaTech IoT con el rol " + i.getRol() + ".\n\nTu código de invitación: " + i.getCodigo()
+                        + "\nVence el " + i.getFechaExpiracion().toLocalDate() + " " + i.getFechaExpiracion().toLocalTime().withNano(0)
+                        + " y solo sirve una vez.\n\nRegístrate en " + correo.getUrlApp()
+                        + " con este mismo correo (" + i.getEmail() + ").");
+        return InvitacionResponse.desde(i).conCorreo(ok,
+                ok ? "Invitación enviada a " + i.getEmail() + "." : "No se pudo enviar el correo; copia el código y envíalo tú.");
     }
 
     public List<UsuarioResponse> listarUsuarios() {
@@ -79,7 +115,7 @@ public class UsuarioAdminService {
                 rol,
                 LocalDateTime.now().plusHours(HORAS_VIGENCIA),
                 emailActual);
-        return InvitacionResponse.desde(invitacionRepository.save(invitacion));
+        return enviarCorreo(invitacionRepository.save(invitacion));
     }
 
     public void anularInvitacion(Long id) {

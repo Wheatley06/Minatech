@@ -68,7 +68,7 @@ public class LecturasTablaController {
         for (LecturaTelemetria l : lecturas) {
             LocalDateTime t = l.getFechaHora();
             porInstante.computeIfAbsent(t, k -> new LinkedHashMap<>()).put(l.getSensorMina().getId(), l.getValor());
-            idPorInstante.merge(t, l.getId(), Math::min);
+            idPorInstante.merge(t, l.getId(), Long::min);
             if (l.getUnidadMedida() != null && !l.getUnidadMedida().isBlank()) {
                 unidades.putIfAbsent(l.getSensorMina().getId(), l.getUnidadMedida());
             }

@@ -86,4 +86,38 @@ public class EquipoMecanicoService {
         tiempoReal.notificar("catalogo");
         return EquipoMecanicoResponse.desde(actualizado);
     }
+
+    /** Mueve o quita la ubicacion de un equipo (arrastrar el marcador en el mapa / "Quitar ubicacion"). */
+    public EquipoMecanicoResponse actualizarUbicacion(Long id, com.minatech.iot.equipo.dto.UbicacionRequest r) {
+        EquipoMecanico equipo = equipoMecanicoRepository.findById(id)
+                .orElseThrow(() -> new ApiException("No existe un equipo mecánico con id " + id, HttpStatus.NOT_FOUND));
+        String tipo = r.getTipo() == null ? "" : r.getTipo().trim().toUpperCase();
+        switch (tipo) {
+            case "GEO" -> {
+                if ((r.getLatitud() == null) != (r.getLongitud() == null)) {
+                    throw new ApiException("Indica latitud y longitud juntas, o ninguna para quitar la ubicación.");
+                }
+                if (r.getLatitud() != null && (r.getLatitud() < -90 || r.getLatitud() > 90
+                        || r.getLongitud() < -180 || r.getLongitud() > 180)) {
+                    throw new ApiException("Latitud (-90 a 90) o longitud (-180 a 180) fuera de rango.");
+                }
+                equipo.setLatitud(r.getLatitud());
+                equipo.setLongitud(r.getLongitud());
+            }
+            case "PLANO" -> {
+                if ((r.getPosX() == null) != (r.getPosY() == null)) {
+                    throw new ApiException("Indica X e Y juntas, o ninguna para quitar la posición.");
+                }
+                if (r.getPosX() != null && (r.getPosX() < 0 || r.getPosX() > 100 || r.getPosY() < 0 || r.getPosY() > 100)) {
+                    throw new ApiException("La posición en el plano va de 0 a 100 (%).");
+                }
+                equipo.setPosX(r.getPosX());
+                equipo.setPosY(r.getPosY());
+            }
+            default -> throw new ApiException("tipo debe ser GEO o PLANO.");
+        }
+        EquipoMecanico guardado = equipoMecanicoRepository.save(equipo);
+        tiempoReal.notificar("catalogo");
+        return EquipoMecanicoResponse.desde(guardado);
+    }
 }

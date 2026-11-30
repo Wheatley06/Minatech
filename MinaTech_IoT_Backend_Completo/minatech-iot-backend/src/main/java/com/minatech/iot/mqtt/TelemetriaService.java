@@ -11,6 +11,7 @@ import com.minatech.iot.mqtt.dto.TelemetriaMqttPayload;
 import com.minatech.iot.repository.AlertaRiesgoRepository;
 import com.minatech.iot.repository.EquipoMecanicoRepository;
 import com.minatech.iot.repository.LecturaTelemetriaRepository;
+import com.minatech.iot.notificacion.NotificacionAlertaService;
 import com.minatech.iot.repository.SensorMinaRepository;
 import com.minatech.iot.tiemporeal.TiempoRealService;
 import java.time.Instant;
@@ -41,13 +42,16 @@ public class TelemetriaService {
     private final LecturaTelemetriaRepository lecturaTelemetriaRepository;
     private final AlertaRiesgoRepository alertaRiesgoRepository;
     private final TiempoRealService tiempoReal;
+    private final NotificacionAlertaService notificaciones;
 
     public TelemetriaService(
             EquipoMecanicoRepository equipoMecanicoRepository,
             SensorMinaRepository sensorMinaRepository,
             LecturaTelemetriaRepository lecturaTelemetriaRepository,
             AlertaRiesgoRepository alertaRiesgoRepository,
-            TiempoRealService tiempoReal) {
+            TiempoRealService tiempoReal,
+            NotificacionAlertaService notificaciones) {
+        this.notificaciones = notificaciones;
         this.tiempoReal = tiempoReal;
         this.equipoMecanicoRepository = equipoMecanicoRepository;
         this.sensorMinaRepository = sensorMinaRepository;
@@ -102,11 +106,15 @@ public class TelemetriaService {
                 .map(LecturaTelemetria::getEstadoSimulacion)
                 .orElse(null);
 
+        // Si el sensor tiene umbrales configurados, ellos deciden el estado; si no, manda el del simulador.
+        String estadoPorUmbral = evaluarUmbrales(sensor, dato.getValor());
+        String estadoFinal = estadoPorUmbral != null ? estadoPorUmbral : dato.getEstadoSimulacion();
+
         LecturaTelemetria lectura = new LecturaTelemetria(sensor, dato.getValor(), dato.getUnidad(), fechaHora);
-        lectura.setEstadoSimulacion(dato.getEstadoSimulacion());
+        lectura.setEstadoSimulacion(estadoFinal);
         lectura = lecturaTelemetriaRepository.save(lectura);
 
-        NivelRiesgo nivelRiesgo = mapearNivelRiesgo(dato.getEstadoSimulacion());
+        NivelRiesgo nivelRiesgo = mapearNivelRiesgo(estadoFinal);
         // Solo se genera una alerta nueva si el sensor ESTABA en NORMAL (o
         // no tenia lecturas previas) y la lectura actual ya no lo esta. Si
         // el sensor ya estaba en un estado de alerta y sigue en uno
@@ -117,10 +125,31 @@ public class TelemetriaService {
             AlertaRiesgo alerta = new AlertaRiesgo(
                     lectura,
                     nivelRiesgo,
-                    "Generada automáticamente por telemetría MQTT (estado_simulacion=" + dato.getEstadoSimulacion() + ")");
+                    estadoPorUmbral != null
+                            ? "Generada por umbral configurado (valor=" + dato.getValor() + ", estado=" + estadoFinal + ")"
+                            : "Generada automáticamente por telemetría MQTT (estado_simulacion=" + estadoFinal + ")");
             alertaRiesgoRepository.save(alerta);
             tiempoReal.notificar("alerta");
+            if (nivelRiesgo == NivelRiesgo.CRITICO) {
+                notificaciones.alertaCritica(sensor.getId(), equipo.getNombre(), sensor.getNombre(), dato.getValor(),
+                        dato.getUnidad(), fechaHora, "estado " + estadoFinal);
+            }
         }
+    }
+
+    /** NORMAL / ADVERTENCIA / CRITICO segun los umbrales del sensor, o null si no tiene ninguno configurado. */
+    private String evaluarUmbrales(SensorMina sensor, Double valor) {
+        if (valor == null || !sensor.tieneUmbrales()) {
+            return null;
+        }
+        if ((sensor.getUmbralCritico() != null && valor >= sensor.getUmbralCritico())
+                || (sensor.getUmbralMinimo() != null && valor <= sensor.getUmbralMinimo())) {
+            return "CRITICO";
+        }
+        if (sensor.getUmbralAdvertencia() != null && valor >= sensor.getUmbralAdvertencia()) {
+            return "ADVERTENCIA";
+        }
+        return "NORMAL";
     }
 
     private SensorMina obtenerOCrearSensor(EquipoMecanico equipo, String claveVariable, LecturaMqttDto dato) {

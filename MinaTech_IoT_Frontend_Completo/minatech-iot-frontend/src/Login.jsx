@@ -1,6 +1,6 @@
 const { useState } = React;
 
-function Login({ onLogin, irARegistro }) {
+function Login({ onLogin, irARegistro, irARecuperar }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -61,6 +61,11 @@ function Login({ onLogin, irARegistro }) {
           </button>
         </form>
 
+        <div className="enlace-auth" style={{ marginBottom: 8 }}>
+          <button type="button" onClick={irARecuperar}>
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
         <div className="enlace-auth">
           ¿No tienes cuenta?{" "}
           <button type="button" onClick={irARegistro}>

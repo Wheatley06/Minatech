@@ -15,6 +15,8 @@ public class SensorMinaResponse {
     private String ubicacion;
     private EstadoSensor estado;
     private Double umbralCritico;
+    private Double umbralAdvertencia;
+    private Double umbralMinimo;
     private Long equipoId;
     private String equipoNombre;
     private LocalDateTime fechaCreacion;
@@ -29,6 +31,8 @@ public class SensorMinaResponse {
         r.ubicacion = sensor.getUbicacion();
         r.estado = sensor.getEstado();
         r.umbralCritico = sensor.getUmbralCritico();
+        r.umbralAdvertencia = sensor.getUmbralAdvertencia();
+        r.umbralMinimo = sensor.getUmbralMinimo();
         r.fechaCreacion = sensor.getFechaCreacion();
         if (sensor.getEquipoMecanico() != null) {
             r.equipoId = sensor.getEquipoMecanico().getId();
@@ -63,6 +67,14 @@ public class SensorMinaResponse {
 
     public EstadoSensor getEstado() {
         return estado;
+    }
+
+    public Double getUmbralAdvertencia() {
+        return umbralAdvertencia;
+    }
+
+    public Double getUmbralMinimo() {
+        return umbralMinimo;
     }
 
     public Double getUmbralCritico() {

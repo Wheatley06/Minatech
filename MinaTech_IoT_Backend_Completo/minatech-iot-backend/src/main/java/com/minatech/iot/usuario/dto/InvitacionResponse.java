@@ -15,6 +15,9 @@ public class InvitacionResponse {
     private boolean usada;
     private boolean vigente;
     private String creadaPor;
+    /** Solo al crear/reenviar: si el correo salio (null en el listado). */
+    private Boolean correoEnviado;
+    private String mensajeCorreo;
 
     public static InvitacionResponse desde(Invitacion i) {
         InvitacionResponse r = new InvitacionResponse();
@@ -30,6 +33,14 @@ public class InvitacionResponse {
         return r;
     }
 
+    public InvitacionResponse conCorreo(boolean enviado, String mensaje) {
+        this.correoEnviado = enviado;
+        this.mensajeCorreo = mensaje;
+        return this;
+    }
+
+    public Boolean getCorreoEnviado() { return correoEnviado; }
+    public String getMensajeCorreo() { return mensajeCorreo; }
     public Long getId() { return id; }
     public String getCodigo() { return codigo; }
     public String getEmail() { return email; }

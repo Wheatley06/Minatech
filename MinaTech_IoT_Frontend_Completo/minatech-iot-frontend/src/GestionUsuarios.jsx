@@ -25,6 +25,7 @@ function estadoInvitacion(inv) {
 function GestionUsuarios() {
   const [usuarios, setUsuarios] = useStateUsr([]);
   const [invitaciones, setInvitaciones] = useStateUsr([]);
+  const [recuperacion, setRecuperacion] = useStateUsr(null);
   const [cargando, setCargando] = useStateUsr(true);
   const [error, setError] = useStateUsr("");
   const [aviso, setAviso] = useStateUsr("");
@@ -89,6 +90,35 @@ function GestionUsuarios() {
     }
   }
 
+  async function reenviar(inv) {
+    setOcupadoId(inv.id);
+    setError("");
+    setAviso("");
+    try {
+      const r = await Api.reenviarInvitacion(inv.id);
+      setAviso(r.mensajeCorreo || "Listo.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOcupadoId(null);
+    }
+  }
+
+  async function generarCodigoRecuperacion(u) {
+    if (!window.confirm(`¿Generar un código para que ${u.email} restablezca su contraseña?`)) return;
+    setOcupadoId(u.id);
+    setError("");
+    setAviso("");
+    try {
+      const r = await Api.codigoRecuperacionUsuario(u.id);
+      setRecuperacion(r);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOcupadoId(null);
+    }
+  }
+
   async function copiar(texto) {
     try {
       await navigator.clipboard.writeText(texto);
@@ -110,6 +140,18 @@ function GestionUsuarios() {
 
       {error && <div className="mensaje-error">{error}</div>}
       {aviso && <div className="mensaje-error">{aviso}</div>}
+      {recuperacion && (
+        <div className="mensaje-exito" style={{ marginBottom: 16 }}>
+          <div>Código de recuperación para <strong>{recuperacion.email}</strong> (vale {recuperacion.minutosVigencia} min, un solo uso):</div>
+          <div style={{ fontFamily: "var(--fuente-mono)", fontSize: 20, margin: "8px 0", letterSpacing: 1 }}>
+            {recuperacion.codigo}
+          </div>
+          <div style={{ fontSize: 12 }}>
+            {recuperacion.correoEnviado ? "También se envió por correo." : "Entrégaselo: lo usa en «¿Olvidaste tu contraseña?» al iniciar sesión."}{" "}
+            <button className="boton-mini" type="button" onClick={() => setRecuperacion(null)}>Cerrar</button>
+          </div>
+        </div>
+      )}
 
       <div className="dos-columnas-formulario">
         <div className="tarjeta">
@@ -143,7 +185,7 @@ function GestionUsuarios() {
                 {copiado ? "Copiado" : "Copiar código"}
               </button>
               <div style={{ fontSize: 12, marginTop: 8 }}>
-                Envíaselo por correo o mensaje. Vence el {fechaCorta(ultima.fechaExpiracion)}.
+                {ultima.mensajeCorreo ? ultima.mensajeCorreo + " " : ""}Vence el {fechaCorta(ultima.fechaExpiracion)}.
               </div>
             </div>
           )}
@@ -182,13 +224,25 @@ function GestionUsuarios() {
                         <td><span className={`badge ${est.clase}`}>{est.texto}</span></td>
                         <td>
                           {!inv.usada && (
-                            <button
-                              className="boton-mini"
-                              disabled={ocupadoId === inv.id}
-                              onClick={() => ejecutar(inv.id, () => Api.anularInvitacion(inv.id))}
-                            >
-                              Anular
-                            </button>
+                            <>
+                              {inv.vigente && (
+                                <button
+                                  className="boton-mini"
+                                  style={{ marginRight: 6 }}
+                                  disabled={ocupadoId === inv.id}
+                                  onClick={() => reenviar(inv)}
+                                >
+                                  Reenviar correo
+                                </button>
+                              )}
+                              <button
+                                className="boton-mini"
+                                disabled={ocupadoId === inv.id}
+                                onClick={() => ejecutar(inv.id, () => Api.anularInvitacion(inv.id))}
+                              >
+                                Anular
+                              </button>
+                            </>
                           )}
                         </td>
                       </tr>
@@ -251,7 +305,15 @@ function GestionUsuarios() {
                           >
                             {u.activo ? "Desactivar" : "Activar"}
                           </button>
-                        )}
+                        )}{" "}
+                        <button
+                          className="boton-mini"
+                          disabled={ocupadoId === u.id}
+                          title="Genera un código para que esta persona cambie su contraseña"
+                          onClick={() => generarCodigoRecuperacion(u)}
+                        >
+                          Restablecer contraseña
+                        </button>
                       </td>
                     </tr>
                   );

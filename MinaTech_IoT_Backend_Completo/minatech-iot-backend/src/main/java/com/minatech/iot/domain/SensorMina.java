@@ -70,6 +70,14 @@ public class SensorMina {
     @Column(name = "umbral_critico")
     private Double umbralCritico;
 
+    /** Desde este valor (inclusive) la lectura se considera ADVERTENCIA. Opcional. */
+    @Column(name = "umbral_advertencia")
+    private Double umbralAdvertencia;
+
+    /** Por debajo de este valor (inclusive) la lectura se considera CRITICA (p. ej. caida de presion). Opcional. */
+    @Column(name = "umbral_minimo")
+    private Double umbralMinimo;
+
     /** Momento en que se detectó/registró este sensor por primera vez, para la bitácora de actividad del frontend. */
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();
@@ -166,6 +174,27 @@ public class SensorMina {
 
     public void setUmbralCritico(Double umbralCritico) {
         this.umbralCritico = umbralCritico;
+    }
+
+    public Double getUmbralAdvertencia() {
+        return umbralAdvertencia;
+    }
+
+    public void setUmbralAdvertencia(Double umbralAdvertencia) {
+        this.umbralAdvertencia = umbralAdvertencia;
+    }
+
+    public Double getUmbralMinimo() {
+        return umbralMinimo;
+    }
+
+    public void setUmbralMinimo(Double umbralMinimo) {
+        this.umbralMinimo = umbralMinimo;
+    }
+
+    /** true si el sensor tiene al menos un umbral propio configurado (entonces manda sobre el estado del simulador). */
+    public boolean tieneUmbrales() {
+        return umbralAdvertencia != null || umbralCritico != null || umbralMinimo != null;
     }
 
     public LocalDateTime getFechaCreacion() {

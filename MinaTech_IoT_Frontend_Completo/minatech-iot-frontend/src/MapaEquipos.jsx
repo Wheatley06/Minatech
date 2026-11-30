@@ -62,6 +62,31 @@ function useAlturaRestante(ref, reserva, minimo) {
   return altura;
 }
 
+// El plano se muestra SIN deformarse: proporcion fija 2:1 (2400 x 1200 px). Para usar otro dibujo basta
+// reemplazar el archivo (o cambiar esta ruta en styles.css) y ajustar PLANO_RATIO al ancho/alto de la imagen.
+const PLANO_RATIO = 2;
+
+/** Mayor rectangulo con la proporcion del plano que cabe en el visor (ancho disponible x alto calculado). */
+function useTamanoPlano(visorRef, alto, ratio) {
+  const [tam, setTam] = useStateMapa(null);
+  useEffectMapa(() => {
+    const el = visorRef.current;
+    if (!el) return undefined;
+    const calcular = () => {
+      const ancho = el.clientWidth;
+      if (!ancho || !alto) return;
+      const w = Math.min(ancho, alto * ratio);
+      setTam({ w: Math.round(w), h: Math.round(w / ratio) });
+    };
+    calcular();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const obs = new ResizeObserver(calcular);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [alto, ratio]);
+  return tam;
+}
+
 // Capas base del Mapa Satelital: servidores de teselas publicos, gratis y
 // sin API key (a diferencia de Google Maps). Mismo enfoque que el "worldmap"
 // de Node-RED: un selector de capas con satelite, calles, relieve, etc.
@@ -100,7 +125,20 @@ function crearCapasBase() {
   };
 }
 
-function MapaSatelital({ equipos, conectividad }) {
+function iconoEquipo(color) {
+  return L.divIcon({
+    className: "marcador-equipo-div",
+    html: `<span class="marcador-equipo-punto" style="background:${color}"></span>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+  });
+}
+
+function MapaSatelital({ equipos, conectividad, puedeMover, alMover, alQuitar }) {
+  // Las funciones de la pantalla se leen por referencia para no recrear marcadores en cada refresco.
+  const accionesRef = React.useRef({});
+  accionesRef.current = { alMover, alQuitar, puedeMover };
+  const arrastrandoRef = React.useRef(new Set());
   const contenedorRef = React.useRef(null);
   const mapaRef = React.useRef(null);
   const marcadoresRef = React.useRef(null);
@@ -215,16 +253,27 @@ function MapaSatelital({ equipos, conectividad }) {
       if (!marcador) {
         // circleMarker se dibuja en el propio canvas/SVG de Leaflet: no
         // depende de imagenes ni de CSS externo para verse siempre.
-        marcador = L.circleMarker(posicion, { radius: 9, weight: 3, color: "#0d0e10", fillOpacity: 1 });
-        marcador.bindTooltip(eq.nombre, { permanent: true, direction: "right", offset: [10, 0], className: "etiqueta-equipo-mapa" });
+        // Marcador con icono HTML (no circleMarker) para poder arrastrarlo; solo es arrastrable para el Administrador.
+        marcador = L.marker(posicion, { icon: iconoEquipo(color), draggable: !!puedeMover, keyboard: false });
+        marcador.bindTooltip(eq.nombre, { permanent: true, direction: "right", offset: [12, 0], className: "etiqueta-equipo-mapa" });
         marcador.bindPopup("");
+        marcador.on("dragstart", () => arrastrandoRef.current.add(eq.id));
+        marcador.on("dragend", () => {
+          const p = marcador.getLatLng();
+          const acc = accionesRef.current;
+          Promise.resolve(acc.alMover && acc.alMover(eq.id, p.lat, p.lng)).finally(() => arrastrandoRef.current.delete(eq.id));
+        });
         grupo.addLayer(marcador);
         registro.set(eq.id, marcador);
-      } else {
+      } else if (!arrastrandoRef.current.has(eq.id)) {
         marcador.setLatLng(posicion);
         marcador.setTooltipContent(eq.nombre);
+        marcador.setIcon(iconoEquipo(color));
       }
-      marcador.setStyle({ fillColor: color });
+      if (marcador.dragging) {
+        if (puedeMover) marcador.dragging.enable();
+        else marcador.dragging.disable();
+      }
 
       const nodo = document.createElement("div");
       const titulo = document.createElement("strong");
@@ -233,6 +282,25 @@ function MapaSatelital({ equipos, conectividad }) {
       detalle.textContent = `${eq.tipoEquipo || "sin tipo"} — ${textoEstado}`;
       nodo.appendChild(titulo);
       nodo.appendChild(detalle);
+      if (puedeMover) {
+        const ayuda = document.createElement("div");
+        ayuda.style.cssText = "margin-top:6px;font-size:12px;opacity:.75";
+        ayuda.textContent = "Arrastra el punto para moverlo.";
+        const quitar = document.createElement("button");
+        quitar.type = "button";
+        quitar.className = "boton-mini";
+        quitar.style.marginTop = "8px";
+        quitar.textContent = "Quitar ubicación";
+        quitar.addEventListener("click", () => {
+          marcador.closePopup();
+          if (window.confirm(`¿Quitar la ubicación de ${eq.nombre} del mapa?`)) {
+            const acc = accionesRef.current;
+            if (acc.alQuitar) acc.alQuitar(eq.id);
+          }
+        });
+        nodo.appendChild(ayuda);
+        nodo.appendChild(quitar);
+      }
       marcador.getPopup().setContent(nodo);
 
       puntos.push(posicion);
@@ -246,7 +314,7 @@ function MapaSatelital({ equipos, conectividad }) {
       mapa.fitBounds(L.latLngBounds(puntos), { padding: [60, 60], maxZoom: 16 });
       ajustadoRef.current = true;
     }
-  }, [equipos, conectividad]);
+  }, [equipos, conectividad, puedeMover]);
 
   return <div ref={contenedorRef} className="mapa-satelital" />;
 }
@@ -290,6 +358,58 @@ function MapaEquipos() {
   // 10 s de respaldo: el estado de conectividad de cada equipo depende de cuánto hace que llegó su último dato.
   useTiempoReal(["telemetria", "catalogo", "alerta"], cargar, 10000);
 
+  const puedeMover = tienePermiso("moverUbicaciones");
+  const [mensaje, setMensaje] = useStateMapa("");
+  const [arrastre, setArrastre] = useStateMapa(null); // { id, x, y } mientras se arrastra en el plano
+  const planoRef = React.useRef(null);
+  const tamPlano = useTamanoPlano(visorRef, alturaVisor, PLANO_RATIO);
+
+  async function guardarUbicacion(id, datos, textoOk) {
+    setError("");
+    setMensaje("");
+    try {
+      await Api.moverUbicacionEquipo(id, datos);
+      await cargar();
+      if (textoOk) setMensaje(textoOk);
+    } catch (err) {
+      setError(err.message);
+      await cargar(); // vuelve el marcador a su lugar real
+    }
+  }
+  const moverGeo = (id, lat, lng) => guardarUbicacion(id, { tipo: "GEO", latitud: lat, longitud: lng }, "Ubicación guardada.");
+  const quitarGeo = (id) => guardarUbicacion(id, { tipo: "GEO", latitud: null, longitud: null }, "Ubicación quitada del mapa.");
+  const quitarPlano = (id) => guardarUbicacion(id, { tipo: "PLANO", posX: null, posY: null }, "Posición quitada del plano.");
+  const colocarEnPlano = (id) => guardarUbicacion(id, { tipo: "PLANO", posX: 50, posY: 50 }, "Colocado en el centro del plano: arrástralo a su lugar.");
+
+  function iniciarArrastre(e, eq) {
+    if (!puedeMover || e.button > 0) return;
+    e.preventDefault();
+    const caja = planoRef.current;
+    if (!caja) return;
+    const calcular = (ev) => {
+      const r = caja.getBoundingClientRect();
+      const x = Math.min(100, Math.max(0, ((ev.clientX - r.left) / r.width) * 100));
+      const y = Math.min(100, Math.max(0, ((ev.clientY - r.top) / r.height) * 100));
+      return { id: eq.id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+    };
+    let ultimo = calcular(e);
+    setArrastre(ultimo);
+    const mover = (ev) => {
+      ultimo = calcular(ev);
+      setArrastre(ultimo);
+    };
+    const soltar = async () => {
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+      await guardarUbicacion(eq.id, { tipo: "PLANO", posX: ultimo.x, posY: ultimo.y }, "Posición guardada.");
+      setArrastre(null);
+    };
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+  }
+
   const conectividad = calcularConectividad(lecturas);
   const posicionados = equipos.filter((eq) => eq.posX != null && eq.posY != null);
   const sinPosicion = equipos.filter((eq) => eq.posX == null || eq.posY == null);
@@ -314,6 +434,12 @@ function MapaEquipos() {
       </div>
 
       {error && <div className="mensaje-error">{error}</div>}
+      {mensaje && <div className="mensaje-exito">{mensaje}</div>}
+      {puedeMover && !cargando && (
+        <div style={{ fontSize: "calc(12px + var(--aumento-letra))", color: "var(--panel-texto-secundario)", marginBottom: 8 }}>
+          Como administrador puedes arrastrar los equipos para moverlos y quitar su ubicación.
+        </div>
+      )}
 
       {cargando ? (
         <div className="cargando">Cargando equipos...</div>
@@ -327,7 +453,7 @@ function MapaEquipos() {
           {vista === "satelital" ? (
             <>
               <div ref={visorRef} className="visor-mapa" style={{ height: alturaVisor }}>
-                <MapaSatelital equipos={equipos} conectividad={conectividad} />
+                <MapaSatelital equipos={equipos} conectividad={conectividad} puedeMover={puedeMover} alMover={moverGeo} alQuitar={quitarGeo} />
               </div>
               <div className="plano-leyenda">
                 <span><span className="punto" style={{ background: "#22c55e" }} /> Todos los sensores en línea</span>
@@ -345,18 +471,40 @@ function MapaEquipos() {
           ) : (
             <>
           <div ref={visorRef} className="visor-mapa" style={{ height: alturaVisor }}>
-          <div className="plano-equipos">
+          <div
+            ref={planoRef}
+            className="plano-equipos"
+            style={tamPlano ? { width: tamPlano.w, height: tamPlano.h, margin: "0 auto" } : undefined}
+          >
             {posicionados.map((eq) => {
               const estado = estadoDeConectividad(conectividad.get(eq.id));
+              const enArrastre = arrastre && arrastre.id === eq.id;
+              const x = enArrastre ? arrastre.x : eq.posX;
+              const y = enArrastre ? arrastre.y : eq.posY;
               return (
                 <div
                   key={eq.id}
-                  className={`nodo-equipo ${estado}`}
-                  style={{ left: `${eq.posX}%`, top: `${eq.posY}%` }}
+                  className={`nodo-equipo ${estado} ${puedeMover ? "movible" : ""} ${enArrastre ? "arrastrando" : ""}`}
+                  style={{ left: `${x}%`, top: `${y}%` }}
                   title={`${eq.nombre} — ${eq.tipoEquipo || "sin tipo"}`}
+                  onPointerDown={(e) => iniciarArrastre(e, eq)}
                 >
                   <span className="nodo-equipo-punto" />
-                  <span className="nodo-equipo-etiqueta">{eq.nombre}</span>
+                  <span className="nodo-equipo-etiqueta">
+                    {eq.nombre}
+                    {puedeMover && (
+                      <button
+                        type="button"
+                        className="nodo-equipo-quitar"
+                        title="Quitar del plano"
+                        aria-label={`Quitar ${eq.nombre} del plano`}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => window.confirm(`¿Quitar a ${eq.nombre} del plano?`) && quitarPlano(eq.id)}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </span>
                 </div>
               );
             })}
@@ -381,12 +529,19 @@ function MapaEquipos() {
                     <div key={eq.id} className={`chip-equipo ${estado}`}>
                       <span className="chip-equipo-punto" />
                       <span className="chip-equipo-nombre">{eq.nombre}</span>
+                      {puedeMover && (
+                        <button className="boton-mini" type="button" style={{ marginLeft: 8 }} onClick={() => colocarEnPlano(eq.id)}>
+                          Colocar en el plano
+                        </button>
+                      )}
                     </div>
                   );
                 })}
               </div>
               <div style={{ fontSize: "calc(12px + var(--aumento-letra))", color: "var(--panel-texto-secundario)", marginTop: 10 }}>
-                Asígnales una posición X/Y en "Equipos y Sensores" → "Equipos mecánicos" para ubicarlos en el plano.
+                {puedeMover
+                  ? "Pulsa «Colocar en el plano» y arrastra el punto a su lugar."
+                  : "Pídele al administrador que los ubique en el plano."}
               </div>
             </>
           )}

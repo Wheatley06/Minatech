@@ -6,7 +6,7 @@ const { useState: useStateApp, useEffect: useEffectApp } = React;
 // Riesgo y Plan de Mantenimiento), todas conectadas al backend real.
 // --------------------------------------------------------------------
 
-const PAGINAS_VALIDAS = ["dashboard", "sensores", "mapa", "alertas", "bitacora", "mantenimiento", "tabla", "historial", "reportes", "usuarios"];
+const PAGINAS_VALIDAS = ["dashboard", "sensores", "mapa", "alertas", "bitacora", "mantenimiento", "umbrales", "tabla", "historial", "reportes", "usuarios"];
 const CLAVE_PAGINA = "minatech_pagina";
 
 /** Lee la última pestaña visitada (si hay una guardada y sigue siendo válida), para que un refresh de la página (F5) no te regrese siempre al Dashboard. */
@@ -21,7 +21,7 @@ function paginaInicial() {
 
 function App() {
   const [sesion, setSesion] = useStateApp(null);
-  const [vistaAuth, setVistaAuth] = useStateApp("login"); // "login" | "registro"
+  const [vistaAuth, setVistaAuth] = useStateApp("login"); // "login" | "registro" | "recuperar"
   const [pagina, setPaginaState] = useStateApp(paginaInicial);
 
   useEffectApp(() => {
@@ -57,7 +57,9 @@ function App() {
 
   if (!sesion) {
     return vistaAuth === "login" ? (
-      <Login onLogin={manejarLogin} irARegistro={() => setVistaAuth("registro")} />
+      <Login onLogin={manejarLogin} irARegistro={() => setVistaAuth("registro")} irARecuperar={() => setVistaAuth("recuperar")} />
+    ) : vistaAuth === "recuperar" ? (
+      <RecuperarPassword irALogin={() => setVistaAuth("login")} />
     ) : (
       <Registro irALogin={() => setVistaAuth("login")} />
     );
@@ -71,6 +73,7 @@ function App() {
       {pagina === "alertas" && <AlertasRiesgo />}
       {pagina === "bitacora" && <BitacoraEventos />}
       {pagina === "mantenimiento" && <PlanMantenimiento />}
+      {pagina === "umbrales" && tienePermiso("gestionarUmbrales") && <UmbralesSensores />}
       {pagina === "tabla" && <TablaDatos />}
       {pagina === "historial" && <HistorialSensores />}
       {pagina === "reportes" && tienePermiso("verReportes") && <Reportes />}

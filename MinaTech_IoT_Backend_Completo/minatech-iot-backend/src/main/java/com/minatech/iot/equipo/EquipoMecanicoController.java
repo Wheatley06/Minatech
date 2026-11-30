@@ -45,4 +45,11 @@ public class EquipoMecanicoController {
             @PathVariable Long id, @Valid @RequestBody EquipoMecanicoRequest request) {
         return ResponseEntity.ok(equipoMecanicoService.actualizar(id, request));
     }
+
+    /** PATCH /api/equipos/{id}/ubicacion - mueve o quita la ubicacion (solo Administrador). */
+    @org.springframework.web.bind.annotation.PatchMapping("/{id}/ubicacion")
+    public ResponseEntity<EquipoMecanicoResponse> ubicacion(
+            @PathVariable Long id, @Valid @RequestBody com.minatech.iot.equipo.dto.UbicacionRequest request) {
+        return ResponseEntity.ok(equipoMecanicoService.actualizarUbicacion(id, request));
+    }
 }

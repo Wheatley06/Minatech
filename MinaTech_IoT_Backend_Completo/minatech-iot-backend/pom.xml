@@ -57,6 +57,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- Correo (SMTP): invitaciones, recuperacion de contrasena y avisos de alertas criticas -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Seguridad: login y proteccion de endpoints con JWT -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

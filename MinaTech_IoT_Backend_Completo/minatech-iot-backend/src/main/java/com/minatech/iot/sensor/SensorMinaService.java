@@ -88,6 +88,33 @@ public class SensorMinaService {
     }
 
     /**
+     * Configura los umbrales de alerta de un sensor. Desde ese momento, cada lectura nueva se clasifica
+     * (NORMAL / ADVERTENCIA / CRITICO) con estos valores en vez de con el estado que manda el simulador.
+     */
+    public SensorMinaResponse actualizarUmbrales(Long id, com.minatech.iot.sensor.dto.UmbralesRequest r) {
+        SensorMina sensor = sensorMinaRepository.findById(id)
+                .orElseThrow(() -> new ApiException("No existe un sensor con id " + id, HttpStatus.NOT_FOUND));
+        Double adv = r.getUmbralAdvertencia();
+        Double crit = r.getUmbralCritico();
+        Double min = r.getUmbralMinimo();
+        if (adv != null && crit != null && adv > crit) {
+            throw new ApiException("El umbral de advertencia no puede ser mayor que el crítico.");
+        }
+        if (min != null && adv != null && min >= adv) {
+            throw new ApiException("El umbral mínimo debe ser menor que el de advertencia.");
+        }
+        if (min != null && crit != null && min >= crit) {
+            throw new ApiException("El umbral mínimo debe ser menor que el crítico.");
+        }
+        sensor.setUmbralAdvertencia(adv);
+        sensor.setUmbralCritico(crit);
+        sensor.setUmbralMinimo(min);
+        SensorMina guardado = sensorMinaRepository.save(sensor);
+        tiempoReal.notificar("catalogo");
+        return SensorMinaResponse.desde(guardado);
+    }
+
+    /**
      * Las ultimas "limite" lecturas de un sensor, en orden cronologico
      * (mas antigua primero) para que se puedan graficar directamente como
      * una serie de tiempo (lineas / area) en el frontend.

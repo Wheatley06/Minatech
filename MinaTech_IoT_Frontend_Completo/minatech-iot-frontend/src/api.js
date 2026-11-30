@@ -28,6 +28,9 @@ const ROLES_PERMITIDOS = {
   administrarEquipos: ["ADMINISTRADOR"],
   gestionarUsuarios: ["ADMINISTRADOR"],
   verReportes: ["JEFE_OPERACIONES", "ADMINISTRADOR"],
+  gestionarUmbrales: ["JEFE_OPERACIONES", "ADMINISTRADOR"],
+  cambiarEstadoPlan: ["JEFE_OPERACIONES", "ADMINISTRADOR"],
+  moverUbicaciones: ["ADMINISTRADOR"],
 };
 
 function tienePermiso(accion) {
@@ -93,6 +96,11 @@ const Api = {
   login: (email, password) =>
     apiFetch("/api/auth/login", { method: "POST", body: { email, password }, autenticado: false }),
 
+  recuperarPassword: (email) =>
+    apiFetch("/api/auth/recuperar", { method: "POST", body: { email }, autenticado: false }),
+  restablecerPassword: (email, codigo, nuevaPassword) =>
+    apiFetch("/api/auth/restablecer", { method: "POST", body: { email, codigo, nuevaPassword }, autenticado: false }),
+
   registrar: (datos) =>
     apiFetch("/api/auth/registro", { method: "POST", body: datos, autenticado: false }),
 
@@ -112,6 +120,11 @@ const Api = {
   atenderAlerta: (id) => apiFetch(`/api/alertas/${id}/atender`, { method: "PATCH" }),
 
   listarPlanes: () => apiFetch("/api/planes"),
+  cambiarEstadoPlan: (id, estado, comentario) =>
+    apiFetch(`/api/planes/${id}/estado`, { method: "PATCH", body: { estado, comentario } }),
+  historialPlan: (id) => apiFetch(`/api/planes/${id}/historial`),
+  actualizarUmbrales: (id, umbrales) => apiFetch(`/api/sensores/${id}/umbrales`, { method: "PATCH", body: umbrales }),
+  moverUbicacionEquipo: (id, datos) => apiFetch(`/api/equipos/${id}/ubicacion`, { method: "PATCH", body: datos }),
   crearPlan: (datos) => apiFetch("/api/planes", { method: "POST", body: datos }),
 
   dashboard: () => apiFetch("/api/dashboard"),
@@ -137,6 +150,8 @@ const Api = {
   cambiarActivoUsuario: (id, activo) => apiFetch(`/api/usuarios/${id}/activo`, { method: "PATCH", body: { activo } }),
   listarInvitaciones: () => apiFetch("/api/usuarios/invitaciones"),
   crearInvitacion: (email, rol) => apiFetch("/api/usuarios/invitaciones", { method: "POST", body: { email, rol } }),
+  reenviarInvitacion: (id) => apiFetch(`/api/usuarios/invitaciones/${id}/reenviar`, { method: "POST" }),
+  codigoRecuperacionUsuario: (id) => apiFetch(`/api/usuarios/${id}/codigo-recuperacion`, { method: "POST" }),
   anularInvitacion: (id) => apiFetch(`/api/usuarios/invitaciones/${id}`, { method: "DELETE" }),
 
   eventos: (limite = 100) => apiFetch(`/api/eventos?limite=${limite}`),

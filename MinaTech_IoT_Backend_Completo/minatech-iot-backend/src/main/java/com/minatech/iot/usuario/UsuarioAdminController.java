@@ -61,6 +61,17 @@ public class UsuarioAdminController {
                 .body(servicio.crearInvitacion(request.getEmail(), request.getRol(), principal.getName()));
     }
 
+    @PostMapping("/invitaciones/{id}/reenviar")
+    public ResponseEntity<InvitacionResponse> reenviarInvitacion(@PathVariable Long id) {
+        return ResponseEntity.ok(servicio.reenviarInvitacion(id));
+    }
+
+    /** Genera un codigo de recuperacion de contrasena para un usuario (se le entrega o se envia por correo). */
+    @PostMapping("/{id}/codigo-recuperacion")
+    public ResponseEntity<com.minatech.iot.auth.RecuperacionService.CodigoGenerado> codigoRecuperacion(@PathVariable Long id) {
+        return ResponseEntity.ok(servicio.generarCodigoRecuperacion(id));
+    }
+
     @DeleteMapping("/invitaciones/{id}")
     public ResponseEntity<Void> anularInvitacion(@PathVariable Long id) {
         servicio.anularInvitacion(id);

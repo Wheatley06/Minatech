@@ -59,4 +59,12 @@ public class SensorMinaController {
             @RequestParam(defaultValue = "50") int limite) {
         return ResponseEntity.ok(sensorMinaService.historial(id, limite));
     }
+
+    /** PATCH /api/sensores/{id}/umbrales - configura los umbrales de alerta (Jefe de Operaciones y Administrador). */
+    @org.springframework.web.bind.annotation.PatchMapping("/{id}/umbrales")
+    public ResponseEntity<SensorMinaResponse> umbrales(
+            @org.springframework.web.bind.annotation.PathVariable Long id,
+            @org.springframework.web.bind.annotation.RequestBody com.minatech.iot.sensor.dto.UmbralesRequest request) {
+        return ResponseEntity.ok(sensorMinaService.actualizarUmbrales(id, request));
+    }
 }
