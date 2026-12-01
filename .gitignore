@@ -1,3 +1,11 @@
-/MinaTech_IoT_Backend_Entregable/minatech-iot-backend/target/
-/MinaTech_IoT_Backend_Entregable/target/
-/MinaTech_IoT_Backend_Completo/minatech-iot-backend/target/
+#/MinaTech_IoT_Backend_Entregable/minatech-iot-backend/target/
+#/MinaTech_IoT_Backend_Entregable/target/
+#/MinaTech_IoT_Backend_Completo/minatech-iot-backend/target/
+
+# Compilados (en cualquier subcarpeta)
+target/
+
+# Secretos (en cualquier subcarpeta)
+secretos.properties
+config/secretos.properties
+.env

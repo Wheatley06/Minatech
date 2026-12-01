@@ -33,8 +33,14 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UsuarioDetailsService usuarioDetailsService;
+    private final LimiteIntentosFilter limiteIntentosFilter;
+    private final String[] origenesPermitidos;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, UsuarioDetailsService usuarioDetailsService) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, UsuarioDetailsService usuarioDetailsService,
+                          LimiteIntentosFilter limiteIntentosFilter,
+                          @org.springframework.beans.factory.annotation.Value("${minatech.cors.origenes:*}") String origenes) {
+        this.limiteIntentosFilter = limiteIntentosFilter;
+        this.origenesPermitidos = origenes.split("\\s*,\\s*");
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.usuarioDetailsService = usuarioDetailsService;
     }
@@ -95,6 +101,7 @@ public class SecurityConfig {
                 // El H2 console usa frames; sin esto Spring Security los bloquea.
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authenticationProvider(authenticationProvider())
+                .addFilterBefore(limiteIntentosFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -109,7 +116,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*")); // TODO: restringir al dominio del frontend React cuando esté definido
+        config.setAllowedOriginPatterns(List.of(origenesPermitidos)); // minatech.cors.origenes (por defecto "*": solo desarrollo)
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

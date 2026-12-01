@@ -57,12 +57,13 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AuthException("Correo o contraseña incorrectos.", HttpStatus.UNAUTHORIZED));
 
-        if (!usuario.isActivo()) {
-            throw new AuthException("Esta cuenta está inactiva. Contacta al administrador.", HttpStatus.UNAUTHORIZED);
-        }
-
+        // Primero la contrasena: asi quien no la conoce no puede averiguar que una cuenta existe o esta inactiva.
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPasswordHash())) {
             throw new AuthException("Correo o contraseña incorrectos.", HttpStatus.UNAUTHORIZED);
+        }
+
+        if (!usuario.isActivo()) {
+            throw new AuthException("Esta cuenta está inactiva. Contacta al administrador.", HttpStatus.UNAUTHORIZED);
         }
 
         UserDetails userDetails = usuarioDetailsService.loadUserByUsername(usuario.getEmail());
@@ -89,7 +90,9 @@ public class AuthService {
         Invitacion invitacion = null;
         RolUsuario rolFinal;
 
-        if (!tokenMaestro.isEmpty() && tokenMaestro.equals(codigo)) {
+        if (!tokenMaestro.isEmpty() && java.security.MessageDigest.isEqual(
+                tokenMaestro.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                codigo.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
             rolFinal = request.getRol();
             if (rolFinal != RolUsuario.MINERO_OPERADOR && rolFinal != RolUsuario.JEFE_OPERACIONES) {
                 throw new AuthException("Con el token maestro debes elegir el rol Minero/Operador o Jefe de Operaciones.");

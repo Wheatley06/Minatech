@@ -1,0 +1,4 @@
+# Secretos y archivos locales: no subir al repositorio
+config/secretos.properties
+secretos.properties
+target/
