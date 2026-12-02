@@ -1,6 +1,6 @@
-# MinaTech IoT - Frontend (completo)
+# MinaTech IoT - Frontend
 
-React "sin build" (React + Babel vía CDN, sin npm install) conectado al
+(React + Babel vía CDN, sin npm install) conectado al
 backend Spring Boot. Incluye las 6 pantallas: Login, Registro, Dashboard
 general, Registro de Sensor, Alertas de Riesgo y Plan de Mantenimiento.
 
@@ -37,12 +37,6 @@ constante `BASE_URL` en `src/api.js`.
   `localStorage`) y la navegación entre pantallas.
 
 ## Notas
-- No se usó `npm install` porque el entorno donde se generó este
-  proyecto no tenía acceso a los registros de paquetes. React, ReactDOM
-  y Babel se cargan desde CDN (unpkg) y el navegador transpila el JSX al
-  vuelo; para el usuario final no hay ninguna diferencia. Si más
-  adelante se quiere migrar a Vite/Create-React-App con `npm install`,
-  los componentes de `src/` se pueden reutilizar casi tal cual.
 - El Dashboard lista un sensor por fila de `/api/dashboard` (una fila
   por sensor con su última lectura); si un equipo aún no mandó
   telemetría MQTT, el sensor aparece con "Sin datos" hasta que llegue.
